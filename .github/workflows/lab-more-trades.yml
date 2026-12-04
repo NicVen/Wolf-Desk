@@ -1,0 +1,23 @@
+name: Strategy lab - gold more calls
+
+# Gold: a buy side and more markets for the passing rules. Runs when the file
+# changes, weekly, or by hand. Read the scorecard in the job summary.
+on:
+  push:
+    paths: ["lab/more_trades.py", ".github/workflows/lab-more-trades.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1"
+
+jobs:
+  more-trades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gold buy side + more markets
+        working-directory: lab
+        run: python more_trades.py | tee -a "$GITHUB_STEP_SUMMARY"
