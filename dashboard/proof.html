@@ -67,7 +67,7 @@
   .muted{color:var(--mut)}
   .empty{color:var(--steel);padding:16px;text-align:center;font-size:13px}
   a{color:var(--gold)}
-  @media (max-width:560px){ .hero{gap:16px} .hero .stat b{font-size:22px} .asof{width:100%;margin-left:0} }
+  @media (max-width:560px){ .hide-sm{display:none} .hero{gap:16px} .hero .stat b{font-size:22px} .asof{width:100%;margin-left:0} }
 </style>
 </head>
 <body>
@@ -93,6 +93,9 @@
   <div class="card">
     <ul class="rules" id="rules"></ul>
   </div>
+
+  <h2>Gold signals — every call, live</h2>
+  <div class="card"><div id="goldlive"><div class="empty">Loading…</div></div></div>
 
   <h2>Desks</h2>
   <div class="card"><div id="desks"><div class="empty">Loading…</div></div></div>
@@ -242,6 +245,73 @@ function render(d){
   if(d.disclaimer) document.getElementById("disclaimer").textContent = d.disclaimer;
 }
 
+// Gold signals straight from the desk's own ledger on this server, so the
+// numbers are current the moment a call closes. Every call is listed, wins
+// and losses, newest first. R = risk units (+3R = won 3x what was risked).
+var GOLD_ROW = "STAALWAG Gold — signals";
+var GOLD_TARGET = 30;
+function fmtR(v){ v=n(v); return v===null? "—" : (v>0?"+":"")+v.toFixed(2)+"R"; }
+function day(ts){
+  var t=Date.parse(ts||""); if(isNaN(t)) return esc(String(ts||"").slice(0,10));
+  return new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+}
+function goldStats(calls){
+  var closed=calls.filter(function(c){return c.result==="WIN"||c.result==="LOSS";});
+  var wins=closed.filter(function(c){return c.result==="WIN";});
+  var gw=0, gl=0, net=0;
+  closed.forEach(function(c){ var r=n(c.r)||0; net+=r; if(r>0) gw+=r; else gl+=-r; });
+  return {closed:closed.length, wins:wins.length, losses:closed.length-wins.length,
+    open:calls.length-closed.length, net:net, pf:gl>0? gw/gl : null,
+    win_rate:closed.length? 100*wins.length/closed.length : null};
+}
+function renderGold(d){
+  var box=document.getElementById("goldlive");
+  var calls=(d && d.paper_test) || [];
+  if(!calls.length){ box.innerHTML='<div class="empty">No gold calls recorded yet.</div>'; return; }
+  var s=goldStats(calls);
+  var rows=calls.slice().reverse().map(function(c){
+    var res=c.result==="WIN"?'<span class="win">WIN</span>':(c.result==="LOSS"?'<span class="loss">LOSS</span>':'<span class="muted">open</span>');
+    var dir=String(c.direction||"").toUpperCase();
+    dir=dir==="SELL"?"Short":(dir==="BUY"?"Long":esc(dir));
+    return "<tr><td>"+day(c.ts)+"</td><td>"+dir+"</td>"+
+      '<td class="num">'+(c.entry==null?"—":esc(c.entry))+"</td>"+
+      '<td class="num hide-sm">'+(c.sl==null?"—":esc(c.sl))+"</td>"+
+      '<td class="num hide-sm">'+(c.tp==null?"—":esc(c.tp))+"</td>"+
+      "<td>"+res+"</td>"+
+      '<td class="num '+(n(c.r)>0?"win":(n(c.r)<0?"loss":""))+'">'+fmtR(c.r)+"</td></tr>";
+  }).join("");
+  box.innerHTML=
+    '<div class="hero">'+
+      '<div class="stat"><b>'+s.wins+' / '+s.losses+'</b><span>wins / losses</span></div>'+
+      '<div class="stat"><b class="'+(s.net>=0?"pos":"neg")+'">'+fmtR(s.net)+'</b><span>net</span></div>'+
+      '<div class="stat"><b>'+pf(s.pf)+'</b><span>profit factor</span></div>'+
+      '<div class="stat"><b>'+pct(s.win_rate)+'</b><span>win rate</span></div>'+
+      '<div class="stat"><b>'+s.closed+' / '+GOLD_TARGET+'</b><span>calls toward proof</span></div>'+
+    '</div>'+
+    '<div class="desk-note" style="margin:10px 0 6px">Every call the gold desk has sent since '+esc(String(calls[0].ts||'').slice(0,10))+
+      ', scored on real price. R = risk units: +3R means the call won three times what it risked, −1R means it lost the risk.'+
+      (s.open?' '+s.open+' call'+(s.open>1?"s":"")+' still open.':"")+'</div>'+
+    '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Side</th><th class="num">Entry</th><th class="num hide-sm">Stop</th><th class="num hide-sm">Target</th><th>Result</th><th class="num">R</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function loadGold(){
+  return fetch("/desks/gold/track_record.json",{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("no data"); return r.json(); })
+    .then(function(d){
+      renderGold(d);
+      // The live table above replaces the older pushed snapshot of the same desk.
+      if(d && d.paper_test && d.paper_test.length){
+        var rows=document.querySelectorAll("#desks tr");
+        for(var i=0;i<rows.length;i++){
+          var nm=rows[i].querySelector(".desk-name");
+          if(nm && nm.textContent===GOLD_ROW) rows[i].style.display="none";
+        }
+      }
+    })
+    .catch(function(){
+      document.getElementById("goldlive").innerHTML='<div class="empty">The gold desk ledger is not reachable right now. Check back soon.</div>';
+    });
+}
+
 function setPlanMsg(t){ var m=document.getElementById("planmsg"); if(m) m.textContent=t||""; }
 function loadProof(btn){
   if(btn){ btn.disabled = true; btn.textContent = "LOADING…"; }
@@ -268,7 +338,7 @@ function loadProof(btn){
     })
     .then(function(){ if(btn){ btn.disabled = false; btn.textContent = "GET PLANS"; } });
 }
-loadProof();
+loadProof().then(loadGold);
 </script>
 </body>
 </html>
