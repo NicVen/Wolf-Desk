@@ -33,16 +33,32 @@ class PlaySyncTest(unittest.TestCase):
     def test_reads_utf16_reports_and_keeps_testing_history(self):
         ov = play_sync.decode_csv(OVERVIEW.encode("utf-16"))
         cc = play_sync.decode_csv(COUNTRY.encode("utf-16"))
-        s = play_sync.summarise(ov, cc, synced="x")
+        s = play_sync.summarise(ov, cc, synced="x", today=datetime.date(2026, 11, 13))
         self.assertEqual(s["first_day"], "2026-10-09")      # closed-test install day kept
         self.assertEqual(s["latest_day"], "2026-11-12")
         self.assertEqual(s["active_devices"], 32)
         self.assertEqual(s["total_user_installs"], 35)
         self.assertEqual(s["installs_all"], 35)
         self.assertEqual(s["uninstalls_all"], 3)
-        self.assertEqual(len(s["daily"]), 3)
+        self.assertEqual(len(s["daily"]), 35)               # quiet days filled in as 0
+        self.assertEqual(s["installs_30d"], 23)             # 15 Oct .. 13 Nov only
         self.assertEqual([c["cc"] for c in s["countries"]], ["NZ", "ZA"])
         self.assertEqual(s["countries"][0]["active"], 18)
+
+    def test_quiet_month_is_not_hidden_or_miscounted(self):
+        # Real files Dec 2026: testers' installs on 8 Oct, then no row until one install on 29 Nov.
+        ov = play_sync.decode_csv((HEAD +
+            "2026-10-08,com.staalwag.staalcalibur,14,0,0,,14,0,12,14,0,0\n"
+            "2026-10-29,com.staalwag.staalcalibur,0,0,0,,0,0,0,0,0,0\n"
+            "2026-11-29,com.staalwag.staalcalibur,1,0,0,,1,0,0,1,0,0\n").encode("utf-16"))
+        s = play_sync.summarise(ov, [], today=datetime.date(2026, 12, 4))
+        self.assertEqual(s["installs_30d"], 1)              # October's tester installs are not "last 30 days"
+        self.assertEqual(s["installs_all"], 15)
+        self.assertEqual(s["total_user_installs"], 15)      # blank column -> own sum, not 0
+        self.assertEqual(s["daily"][-1]["day"], "2026-11-29")
+        self.assertEqual(len(s["daily"]), 53)               # 8 Oct .. 29 Nov, no month skipped
+        self.assertEqual(s["quiet_days"], 50)
+        self.assertEqual(s["latest_day"], "2026-11-29")
 
     def test_utf8_and_empty(self):
         self.assertEqual(len(play_sync.decode_csv(OVERVIEW.encode("utf-8"))), 3)

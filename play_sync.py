@@ -147,17 +147,46 @@ def _row(r):
             "total_users": _num(r, "Total User Installs")}
 
 
-def summarise(overview_rows, country_rows, synced=None):
+def _day(d):
+    try:
+        return datetime.date.fromisoformat(d)
+    except ValueError:
+        return None
+
+
+def _fill_gaps(daily):
+    """Google writes NO row for a day with no activity (and hides very small numbers),
+    so after the testers left the files jump from 29 Oct to 29 Nov. Show those days as
+    0 on the chart instead of silently skipping a month; `quiet` marks them."""
+    days = [d for d in sorted(daily) if _day(d)]
+    if not days:
+        return daily
+    out, t, end = {}, _day(days[0]), _day(days[-1])
+    while t <= end:
+        k = t.isoformat()
+        out[k] = daily.get(k) or {"installs": 0, "uninstalls": 0, "active": 0,
+                                  "total_users": 0, "quiet": True}
+        t += datetime.timedelta(days=1)
+    return out
+
+
+def summarise(overview_rows, country_rows, synced=None, today=None):
     daily = {}
     for r in overview_rows:
         d = (r.get("Date") or "").strip()
         if d:
             daily[d] = _row(r)
+    daily = _fill_gaps(daily)
     days = sorted(daily)
-    last30 = days[-30:]
-    latest = daily[days[-1]] if days else {}
-    cc_latest_day = max((r.get("Date", "") for r in country_rows), default="")
+    # 30 calendar days back from today (not "the last 30 rows": Google skips quiet days,
+    # which made October's closed-test installs count as "last 30 days" in December).
+    t = today or datetime.datetime.utcnow().date()
+    since = (t - datetime.timedelta(days=29)).isoformat()
+    last30 = [d for d in days if d >= since]
     month_days = set(last30)
+    reported = [d for d in days if not daily[d].get("quiet")]
+    latest = daily[reported[-1]] if reported else {}
+    cc_latest_day = max((r.get("Date", "") for r in country_rows), default="")
     countries = {}
     for r in country_rows:
         cc = (r.get("Country") or "").strip() or "??"
@@ -168,16 +197,19 @@ def summarise(overview_rows, country_rows, synced=None):
             c["uninstalls_30d"] += row["uninstalls"]
         if r.get("Date") == cc_latest_day:
             c["active"] = row["active"]
+    installs_all = sum(daily[d]["installs"] for d in days)
     return {
         "synced": synced or datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "latest_day": days[-1] if days else None,
+        "latest_day": reported[-1] if reported else None,
         "active_devices": latest.get("active", 0),
-        "total_user_installs": latest.get("total_users", 0),
+        # Google stopped filling "Total User Installs" (blank in our files): fall back to our own sum.
+        "total_user_installs": latest.get("total_users") or installs_all,
         "installs_30d": sum(daily[d]["installs"] for d in last30),
         "uninstalls_30d": sum(daily[d]["uninstalls"] for d in last30),
         "first_day": days[0] if days else None,
-        "installs_all": sum(daily[d]["installs"] for d in days),
+        "installs_all": installs_all,
         "uninstalls_all": sum(daily[d]["uninstalls"] for d in days),
+        "quiet_days": sum(1 for d in days if daily[d].get("quiet")),
         "daily": [dict(day=d, **daily[d]) for d in days],     # full history (closed test included)
         "countries": sorted(countries.values(), key=lambda c: (-c["active"], -c["installs_30d"])),
     }
