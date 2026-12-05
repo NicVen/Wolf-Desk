@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e15" />
+<title>GER40 Lot Size Calculator · DAX Position Size · STAALWAG</title>
+<meta name="description" content="Free GER40 (DAX 40, DE40) lot size calculator: enter balance, risk %, stop in points and your broker's value per point to get the exact lot size." />
+<link rel="canonical" href="https://staalwag.com/ger40-lot-size-calculator" />
+<meta property="og:url" content="https://staalwag.com/ger40-lot-size-calculator" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STAALWAG" />
+<meta property="og:title" content="GER40 lot size calculator (DAX)" />
+<meta property="og:description" content="Free GER40 (DAX 40, DE40) lot size calculator: enter balance, risk %, stop in points and your broker's value per point to get the exact lot size." />
+<meta property="og:image" content="https://staalwag.com/og-staalwag.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "STAALWAG GER40 Lot Size Calculator",
+   "url": "https://staalwag.com/ger40-lot-size-calculator",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@id": "https://staalwag.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How do you calculate lot size for GER40?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Lots = money you are willing to lose \u00f7 (stop in points \u00d7 value per point for 1 lot). Risking \u20ac100 with a 40-point stop at \u20ac1 per point gives 2.5 lots."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much is 1 point on GER40 worth?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It depends on the broker: commonly \u20ac1 per point per lot on CFD accounts, sometimes \u20ac0.10, \u20ac10 or \u20ac25. Check the contract size in your platform's symbol specification."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is GER40 the same as the DAX?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. GER40, DE40 and DAX 40 are broker names for the same German index of 40 large companies. Older names include GER30 and DAX 30."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  :root{--bg:#0a0e15;--card:#131a26;--card2:#18212f;--line:#1e2a3a;--fg:#e7edf3;--mut:#7d8a9c;
+    --steel:#8aa0b4;--chrome:#c7d2dd;--accent:#6ea8fe;--good:#2ecc71;--bad:#ff5b5b;--watch:#f2c14e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:900;letter-spacing:2px;color:var(--chrome);text-decoration:none}
+  .top a.small{color:var(--steel);font-size:13px;text-decoration:none}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 8px}
+  h2{font-size:19px;margin:30px 0 8px}
+  p,li{color:var(--chrome)}
+  .lead{color:var(--mut);margin:0 0 18px}
+  .calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--steel);margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+    color:var(--fg);font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two label{margin-top:0}
+  .hidden{display:none}
+  .out{margin-top:16px;padding:14px;border-radius:12px;background:#0d131d;border:1px solid var(--line);text-align:center}
+  .big{font-size:34px;font-weight:900}
+  .sm{font-size:14px;color:var(--mut)}
+  .muted{font-size:12px;color:var(--mut);margin-top:12px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#142033,#0f1826);border:1px solid #2a3b55;border-radius:16px;padding:18px;text-align:center}
+  .cta h3{margin:0 0 6px}
+  .btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;background:var(--good);color:#04140a;
+    font-weight:800;text-decoration:none}
+  .faq b{display:block;color:var(--fg);margin-top:14px}
+  footer{margin-top:34px;font-size:12px;color:var(--mut);text-align:center}
+  footer a{color:var(--steel)}
+  select{appearance:auto}
+  .note{font-size:13px;color:var(--mut);margin-top:6px}
+  table.rules{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  table.rules th,table.rules td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  table.rules th{color:var(--steel);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">STAALWAG</a><a class="small" href="/play?s=ger40-top">Get the free app &rarr;</a></div>
+  <h1>GER40 lot size calculator (DAX 40)</h1>
+  <p class="lead">How many lots of the DAX (GER40, DE40, GER30) keep your loss inside your limit. Works with any broker: you enter what one point is worth. Free, no sign-up.</p>
+  <div class="calc">
+    <div class="two">
+      <div><label for="bal">Account balance</label><input id="bal" inputmode="decimal" value="10000"></div>
+      <div><label for="risk">Risk per trade (%)</label><input id="risk" inputmode="decimal" value="1"></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="stop">Stop distance (points)</label><input id="stop" inputmode="decimal" value="40"></div>
+      <div><label for="unit">Value per point for 1 lot</label><select id="unit"><option value="1">€1 (most CFD brokers)</option><option value="0.1">€0.10</option><option value="10">€10</option><option value="25">€25 (futures-sized)</option><option value="c">Other...</option></select></div>
+    </div>
+    <div id="custW" class="hidden" style="margin-top:12px"><label for="cust">Your broker's value per point for 1 lot</label><input id="cust" inputmode="decimal"></div>
+    <div class="out" id="out"></div>
+    <div class="muted">A point = a 1.0 move in the index. GER40 is priced in euros: if your account is in another currency, convert the value per point (MT5 shows it in the symbol Specification). Lot sizes are rounded down to a 0.01 step. Education only, not financial advice.</div>
+  </div>
+  <div class="cta">
+    <h3>Size every market, not just GER40</h3>
+    <p class="sm" style="margin:0"><b>STAALCALIBUR</b>, our free Android app, works out your lot size from your risk and stop, and shows the trend, trend strength and key levels for gold, forex, indices and crypto.</p>
+    <a class="btn" href="/play?s=ger40-page">Get it free on Google Play</a>
+  </div>
+  <h2>The formula</h2>
+  <p><b>Lots = risk amount ÷ (stop in points × value per point for 1 lot)</b></p>
+  <h2>Worked example</h2>
+  <p>€10,000 account, 1% risk (€100), 40-point stop. At a broker where 1 lot is €1 per point, the stop costs €40 per lot, so you can trade <b>2.50 lots</b>. At €25 per point it costs €1,000 per lot: <b>0.10 lots</b>.</p>
+  <h2>How to find your broker's number</h2>
+  <p>In MT5, right-click GER40 (or DE40) and open <b>Specification</b>. The contract size times a 1.0 move is the value per point for 1 lot: contract size 1 means €1 per point, 25 means €25.</p>
+  <h2>Questions</h2>
+  <div class="faq"><b>How do you calculate lot size for GER40?</b><p>Lots = money you are willing to lose ÷ (stop in points × value per point for 1 lot). Risking €100 with a 40-point stop at €1 per point gives 2.5 lots.</p><b>How much is 1 point on GER40 worth?</b><p>It depends on the broker: commonly €1 per point per lot on CFD accounts, sometimes €0.10, €10 or €25. Check the contract size in your platform&#x27;s symbol specification.</p><b>Is GER40 the same as the DAX?</b><p>Yes. GER40, DE40 and DAX 40 are broker names for the same German index of 40 large companies. Older names include GER30 and DAX 30.</p></div>
+  <h2>Other markets</h2>
+  <p>Gold and forex: <a href="/lot-size-calculator" style="color:var(--accent)">lot size calculator</a> · Indices: <a href="/nas100-lot-size-calculator" style="color:var(--accent)">NAS100</a>, <a href="/us30-lot-size-calculator" style="color:var(--accent)">US30</a>, <a href="/ger40-lot-size-calculator" style="color:var(--accent)">GER40</a> · Commodities: <a href="/silver-lot-size-calculator" style="color:var(--accent)">silver</a>, <a href="/oil-lot-size-calculator" style="color:var(--accent)">oil</a></p>
+  <footer>&copy; <span id="yr"></span> STAALWAG · <a href="/">Home</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/prop-firm-drawdown-calculator">Prop firm drawdown calculator</a> · <a href="/ftmo-drawdown-calculator">FTMO calculator</a> · <a href="/fundednext-drawdown-calculator">FundedNext calculator</a> · <a href="/risk-reward-calculator">Risk reward calculator</a> · <a href="/drawdown-recovery-calculator">Drawdown recovery calculator</a> · <a href="/nas100-lot-size-calculator">NAS100 lot size</a> · <a href="/us30-lot-size-calculator">US30 lot size</a> · <a href="/oil-lot-size-calculator">Oil lot size</a> · <a href="/silver-lot-size-calculator">Silver lot size</a> · <a href="/gold-trading-hours">Gold trading hours</a> · <a href="/proof">Track record</a> · <a href="/embed-calculator">Embed this calculator</a> · <a href="/store">STAALCALIBUR app</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a><br>
+  Education only. Not financial advice. Trading carries risk; never risk money you cannot afford to lose.</footer>
+</div>
+<script>
+var STOPTXT=function(s){return s+"-point";}, UNITTXT=function(u){return "€"+u+" per point per lot";};
+
+function el(id){ return document.getElementById(id); }
+function num(id){ return parseFloat(String(el(id).value||"").replace(/[,%$€ ]/g,"")); }
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function calc(){
+  var custom=el("unit").value==="c"; el("custW").className=custom?"":"hidden";
+  var u = custom ? num("cust") : parseFloat(el("unit").value);
+  var bal=num("bal"), risk=bal*num("risk")/100, stop=num("stop"), out=el("out");
+  if(!(risk>0)||!(stop>0)||!(u>0)){ out.innerHTML='<div class="sm">Enter your balance, risk %, stop and contract value.</div>'; return; }
+  var perLot=stop*u, lots=Math.floor(risk/perLot*100+1e-9)/100;
+  if(lots<0.01){ out.innerHTML='<div class="big" style="color:var(--bad)">Too small</div><div class="sm">Even 0.01 lots would risk '+fmt(0.01*perLot)+', more than your '+fmt(risk)+' limit. Use a closer stop or a bigger risk.</div>'; return; }
+  out.innerHTML='<div class="big" style="color:var(--good)">'+lots.toFixed(2)+' lots</div><div class="sm">risking '+fmt(lots*perLot)+' of your '+fmt(risk)+' limit · '+STOPTXT(stop)+' stop · '+UNITTXT(u)+'</div>';
+}
+["bal","risk","stop","unit","cust"].forEach(function(id){ el(id).addEventListener("input",calc); el(id).addEventListener("change",calc); });
+el("yr").textContent=new Date().getFullYear(); calc();
+
+</script>
+<script src="/hit.js" defer></script>
+</body>
+</html>

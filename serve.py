@@ -25,6 +25,7 @@ Routes:
   /news?name=Gold   live headlines on demand
 """
 import http.server, socketserver, json, os, sys, io, contextlib, threading, time
+import proof_ssr
 import hashlib, hmac, base64, urllib.parse, urllib.request, urllib.error
 from urllib.parse import urlparse, parse_qs, urlencode
 
@@ -524,7 +525,7 @@ def _lic_post(path, payload, timeout=12):
 # search by design; app.*, sslip.io and the old Railway URL serve copies of the
 # same pages, so they all ask crawlers to stay out — otherwise Google splits the ranking across copies.
 SITE_URL = "https://staalwag.com"
-SITEMAP_PATHS = ["/", "/store", "/lot-size-calculator", "/pip-value-calculator", "/risk-reward-calculator", "/prop-firm-drawdown-calculator", "/margin-calculator", "/forex-market-hours", "/gold-trading-hours", "/drawdown-recovery-calculator", "/compound-growth-calculator", "/nas100-lot-size-calculator", "/what-is-a-lot-in-forex", "/proof", "/download", "/privacy"]
+SITEMAP_PATHS = ["/", "/store", "/lot-size-calculator", "/pip-value-calculator", "/risk-reward-calculator", "/prop-firm-drawdown-calculator", "/margin-calculator", "/forex-market-hours", "/gold-trading-hours", "/drawdown-recovery-calculator", "/compound-growth-calculator", "/nas100-lot-size-calculator", "/us30-lot-size-calculator", "/silver-lot-size-calculator", "/ger40-lot-size-calculator", "/oil-lot-size-calculator", "/ftmo-drawdown-calculator", "/fundednext-drawdown-calculator", "/how-much-is-0-01-lot-gold", "/embed-calculator", "/what-is-a-lot-in-forex", "/proof", "/privacy", "/terms"]
 SITEMAP_XML = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -560,6 +561,19 @@ def robots_txt(host: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+NOT_FOUND_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Page not found · STAALWAG</title>
+<link rel="icon" href="/favicon-32.png"></head>
+<body style="margin:0;background:#0a0e15;color:#e7edf3;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:60px 18px">
+<h1 style="font-size:26px">Page not found</h1>
+<p style="color:#7d8a9c">That link doesn't exist. Try one of these:</p>
+<p><a style="color:#6ea8fe" href="/">Home</a> &middot; <a style="color:#6ea8fe" href="/lot-size-calculator">Lot size calculator</a> &middot;
+<a style="color:#6ea8fe" href="/prop-firm-drawdown-calculator">Prop firm drawdown</a> &middot; <a style="color:#6ea8fe" href="/store">STAALCALIBUR app</a></p>
+</body></html>"""
+GATED_PATHS = ['/markov.json']
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -575,7 +589,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _send_video(self, fp):
         # Byte-range support: Safari/iOS will not play an <video> without it,
@@ -765,6 +780,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         self._send(404, b'{"error":"not found"}')
 
+    def do_HEAD(self):
+        self.do_GET()
+
     def do_GET(self):
         u = urlparse(self.path); path = u.path; q = parse_qs(u.query)
         cls = (q.get("class", ["commodities"])[0]).lower()
@@ -779,6 +797,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers(); return
         if path == "/robots.txt":
             self._send(200, robots_txt(host), "text/plain; charset=utf-8"); return
+        if path == "/5148bb204632d02a0c848546be020c41.txt":   # IndexNow key (public by design)
+            self._send(200, "5148bb204632d02a0c848546be020c41", "text/plain; charset=utf-8"); return
         if path == "/sitemap.xml":
             self._send(200, SITEMAP_XML, "application/xml; charset=utf-8"); return
 
@@ -859,7 +879,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Public track-record / proof page (ungated) — the honest record wall.
         # Data (data/proof.json) is published by the PC HQ via POST /proof.
         if path in ("/proof", "/track", "/track-record"):
-            self._send(200, _read(os.path.join("dashboard", "proof.html")),
+            self._send(200, proof_ssr.render_page(_read(os.path.join("dashboard", "proof.html")), os.path.join("data", "proof.json")),
                        "text/html; charset=utf-8"); return
         if path == "/proof.json":
             # Relabel on read too, so a record pushed before the demo labels
@@ -1010,6 +1030,42 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        "text/html; charset=utf-8"); return
         if path.rstrip("/.") in ("/nas100-lot-size-calculator", "/us100-lot-size-calculator", "/nasdaq-lot-size-calculator"):
             self._send(200, _read(os.path.join("dashboard", "nas100-lot-size-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/widget"):
+            self._send(200, _read(os.path.join("dashboard", "widget.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/embed-calculator", "/embed"):
+            self._send(200, _read(os.path.join("dashboard", "embed-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/ger40-lot-size-calculator", "/dax-lot-size-calculator", "/de40-lot-size-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "ger40-lot-size-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/oil-lot-size-calculator", "/usoil-lot-size-calculator", "/wti-lot-size-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "oil-lot-size-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/ftmo-drawdown-calculator", "/ftmo-daily-loss-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "ftmo-drawdown-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/fundednext-drawdown-calculator", "/fundednext-daily-loss-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "fundednext-drawdown-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/how-much-is-0-01-lot-gold", "/0-01-lot-gold"):
+            self._send(200, _read(os.path.join("dashboard", "how-much-is-0-01-lot-gold.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/us30-lot-size-calculator", "/dow-jones-lot-size-calculator", "/dj30-lot-size-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "us30-lot-size-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.") in ("/silver-lot-size-calculator", "/xagusd-lot-size-calculator"):
+            self._send(200, _read(os.path.join("dashboard", "silver-lot-size-calculator.html"),
                                   b"<h2>Coming soon.</h2>"),
                        "text/html; charset=utf-8"); return
         if path.rstrip("/.") in ("/what-is-a-lot-in-forex", "/forex-lot-size-explained", "/lots-explained"):
@@ -1185,6 +1241,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                            "text/html; charset=utf-8", cookie)
             return
 
+        if not any(path == g or path.startswith(g + "/") for g in GATED_PATHS):
+            self._send(404, NOT_FOUND_HTML, "text/html; charset=utf-8"); return
         if not ok:
             self._send(401, b'{"error":"auth required"}'); return
 
@@ -1197,7 +1255,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(200, json.dumps({"instruments": [], "error": str(e)}))
         else:
-            self._send(404, b'{"error":"not found"}')
+            self._send(404, NOT_FOUND_HTML, "text/html; charset=utf-8")
 
 
 if __name__ == "__main__":

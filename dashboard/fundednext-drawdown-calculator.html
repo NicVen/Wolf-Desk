@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e15" />
+<title>FundedNext Daily Loss Limit Calculator (Stellar 2-Step, 1-Step, Lite) · STAALWAG</title>
+<meta name="description" content="Free FundedNext calculator: how much you can still lose today before the Daily Loss Limit or Maximum Loss Limit, for Stellar 2-Step, 1-Step and Lite." />
+<link rel="canonical" href="https://staalwag.com/fundednext-drawdown-calculator" />
+<meta property="og:url" content="https://staalwag.com/fundednext-drawdown-calculator" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STAALWAG" />
+<meta property="og:title" content="FundedNext daily loss limit calculator" />
+<meta property="og:description" content="Free FundedNext calculator: how much you can still lose today before the Daily Loss Limit or Maximum Loss Limit, for Stellar 2-Step, 1-Step and Lite." />
+<meta property="og:image" content="https://staalwag.com/og-staalwag.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "STAALWAG FundedNext Drawdown Calculator",
+   "url": "https://staalwag.com/fundednext-drawdown-calculator",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@id": "https://staalwag.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How is the FundedNext Daily Loss Limit calculated?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It is a fixed percentage of your initial balance (5% on Stellar 2-Step, 3% on 1-Step, 4% on Lite), measured from the balance at the start of each day. It resets at 00:00 server time."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is FundedNext's Maximum Loss Limit trailing?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not on the Stellar 2-Step, 1-Step or Lite challenges: it is a fixed percentage of the initial balance (10%, 6% and 8%). Stellar Instant is different and uses a trailing limit."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do floating losses count?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Closed and running trades, swaps and commissions all count towards both limits."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  :root{--bg:#0a0e15;--card:#131a26;--card2:#18212f;--line:#1e2a3a;--fg:#e7edf3;--mut:#7d8a9c;
+    --steel:#8aa0b4;--chrome:#c7d2dd;--accent:#6ea8fe;--good:#2ecc71;--bad:#ff5b5b;--watch:#f2c14e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:900;letter-spacing:2px;color:var(--chrome);text-decoration:none}
+  .top a.small{color:var(--steel);font-size:13px;text-decoration:none}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 8px}
+  h2{font-size:19px;margin:30px 0 8px}
+  p,li{color:var(--chrome)}
+  .lead{color:var(--mut);margin:0 0 18px}
+  .calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--steel);margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+    color:var(--fg);font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two label{margin-top:0}
+  .hidden{display:none}
+  .out{margin-top:16px;padding:14px;border-radius:12px;background:#0d131d;border:1px solid var(--line);text-align:center}
+  .big{font-size:34px;font-weight:900}
+  .sm{font-size:14px;color:var(--mut)}
+  .muted{font-size:12px;color:var(--mut);margin-top:12px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#142033,#0f1826);border:1px solid #2a3b55;border-radius:16px;padding:18px;text-align:center}
+  .cta h3{margin:0 0 6px}
+  .btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;background:var(--good);color:#04140a;
+    font-weight:800;text-decoration:none}
+  .faq b{display:block;color:var(--fg);margin-top:14px}
+  footer{margin-top:34px;font-size:12px;color:var(--mut);text-align:center}
+  footer a{color:var(--steel)}
+  select{appearance:auto}
+  .note{font-size:13px;color:var(--mut);margin-top:6px}
+  table.rules{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  table.rules th,table.rules td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  table.rules th{color:var(--steel);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">STAALWAG</a><a class="small" href="/play?s=fundednext-top">Get the free app &rarr;</a></div>
+
+  <h1>FundedNext daily loss limit calculator</h1>
+  <p class="lead">How much room is left today before you breach FundedNext's Daily Loss Limit or Maximum Loss Limit? Pick your Stellar challenge and balance. Free, no sign-up.</p>
+
+  <div class="calc">
+    <div class="two">
+      <div><label for="plan">Challenge type</label><select id="plan"><option value="s2">Stellar 2-Step</option><option value="s1">Stellar 1-Step</option><option value="lite">Stellar Lite</option></select></div>
+      <div><label for="size">Account size</label><select id="size"><option value="6000">$6,000</option><option value="15000">$15,000</option><option value="25000">$25,000</option><option value="50000">$50,000</option><option value="100000" selected>$100,000</option><option value="200000">$200,000</option></select></div>
+    </div>
+    <div class="note" id="rulesNote"></div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="day0">Balance at today's reset ($)</label><input id="day0" inputmode="decimal"></div>
+      <div><label for="now">Equity right now ($)</label><input id="now" inputmode="decimal"></div>
+    </div>
+    <div id="hiW" class="hidden" style="margin-top:12px"><label for="hi">Highest end-of-day balance so far ($)</label><input id="hi" inputmode="decimal" placeholder="leave empty if never above start"></div>
+    <div style="margin-top:12px"><label for="risk">Risk per trade (%)</label><input id="risk" inputmode="decimal" value="1"></div>
+    <div class="out" id="out"></div>
+    <div class="muted">Rules as published by FundedNext, checked 27 November 2026. Firms change rules: confirm the limits on your dashboard. Equity includes open trades, swaps and commissions. Education only, not financial advice.</div>
+  </div>
+
+  <div class="cta">
+    <h3>Size every trade to your limit</h3>
+    <p class="sm" style="margin:0"><b>STAALCALIBUR</b>, our free Android app, works out your lot size from your risk and stop, so one bad trade can't break your FundedNext challenge.</p>
+    <a class="btn" href="/play?s=fundednext-page">Get it free on Google Play</a>
+  </div>
+
+  <h2>FundedNext drawdown rules at a glance</h2>
+  <table class="rules"><tr><th>Challenge</th><th>Daily loss</th><th>Max loss</th></tr><tr><td>Stellar 2-Step</td><td>5% of initial balance</td><td>10% of initial balance</td></tr><tr><td>Stellar 1-Step</td><td>3% of initial balance</td><td>6% of initial balance</td></tr><tr><td>Stellar Lite</td><td>4% of initial balance</td><td>8% of initial balance</td></tr></table>
+
+  <h2>How it is worked out</h2>
+  <ul><li><b>Daily loss floor</b> = balance at today&#39;s reset (00:00 server time) &minus; the daily % of your initial balance. Profit you bank during the day adds to how much you may lose, so the floor itself stays put.</li><li><b>Max loss floor</b> = initial balance &minus; the max loss % of it. It doesn&#39;t move during the phase.</li><li><b>Room left</b> = equity now &minus; the higher of the two floors. Equity includes floating trades, swaps and commissions.</li></ul>
+
+  <h2>Worked example</h2>
+  <p>$100,000 Stellar 2-Step. You start the day at $103,000, so the daily floor is $103,000 &minus; $5,000 = <b>$98,000</b>. The max loss floor is $90,000. With equity at $101,500 you have <b>$3,500</b> left today: 3 full losing trades at 1%.</p>
+
+  <h2>Questions</h2>
+  <div class="faq"><b>How is the FundedNext Daily Loss Limit calculated?</b><p>It is a fixed percentage of your initial balance (5% on Stellar 2-Step, 3% on 1-Step, 4% on Lite), measured from the balance at the start of each day. It resets at 00:00 server time.</p><b>Is FundedNext&#x27;s Maximum Loss Limit trailing?</b><p>Not on the Stellar 2-Step, 1-Step or Lite challenges: it is a fixed percentage of the initial balance (10%, 6% and 8%). Stellar Instant is different and uses a trailing limit.</p><b>Do floating losses count?</b><p>Yes. Closed and running trades, swaps and commissions all count towards both limits.</p></div>
+
+  <h2>More tools</h2>
+  <p>Turn your risk % into lots with the <a href="/lot-size-calculator" style="color:var(--accent)">lot size calculator</a>, check other firms with the <a href="/prop-firm-drawdown-calculator" style="color:var(--accent)">prop firm drawdown calculator</a>, or see what a losing run costs to win back with the <a href="/drawdown-recovery-calculator" style="color:var(--accent)">drawdown recovery calculator</a>.</p>
+
+  <footer>&copy; <span id="yr"></span> STAALWAG · <a href="/">Home</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/prop-firm-drawdown-calculator">Prop firm drawdown calculator</a> · <a href="/ftmo-drawdown-calculator">FTMO calculator</a> · <a href="/risk-reward-calculator">Risk reward calculator</a> · <a href="/drawdown-recovery-calculator">Drawdown recovery calculator</a> · <a href="/nas100-lot-size-calculator">NAS100 lot size</a> · <a href="/us30-lot-size-calculator">US30 lot size</a> · <a href="/gold-trading-hours">Gold trading hours</a> · <a href="/proof">Track record</a> · <a href="/embed-calculator">Embed this calculator</a> · <a href="/store">STAALCALIBUR app</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a><br>
+  Education only. Not financial advice. Not affiliated with any prop firm named on this page. Trading carries risk; never risk money you cannot afford to lose.</footer>
+</div>
+<script>
+var PLANS = {"s2": {"daily": 5, "maxPct": 10, "max": "static", "note": "Stellar 2-Step: daily floor = today's starting balance \u2212 5% of initial balance. Max loss floor = initial balance \u2212 10%."}, "s1": {"daily": 3, "maxPct": 6, "max": "static", "note": "Stellar 1-Step: daily floor = today's starting balance \u2212 3% of initial balance. Max loss floor = initial balance \u2212 6%."}, "lite": {"daily": 4, "maxPct": 8, "max": "static", "note": "Stellar Lite: daily floor = today's starting balance \u2212 4% of initial balance. Max loss floor = initial balance \u2212 8%."}};
+
+function el(id){ return document.getElementById(id); }
+function num(id){ var v=el(id); return v? parseFloat(String(v.value||"").replace(/[,$ ]/g,"")) : NaN; }
+function usd(n){ return (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function plan(){ return PLANS[el("plan").value]; }
+function onPlan(){
+  var p=plan(); el("rulesNote").innerHTML=p.note;
+  el("hiW").className = p.max==="eod_trailing" ? "" : "hidden";
+  calc();
+}
+function onSize(){ var s=num("size"); if(s>0){ if(!el("day0").value) el("day0").placeholder=s; if(!el("now").value) el("now").placeholder=s; } calc(); }
+function val(id, fallback){ var v=num(id); return v>0? v : fallback; }
+function calc(){
+  var p=plan(), size=num("size"), out=el("out");
+  if(!(size>0)){ out.innerHTML='<div class="sm">Pick your account size.</div>'; return; }
+  var day0=val("day0", size), now=val("now", day0), risk=num("risk");
+  var dayFloor = p.daily>0 ? day0 - size*p.daily/100 : -Infinity;
+  var maxBase = size;
+  if(p.max==="eod_trailing"){ maxBase=Math.max(size, val("hi", size)); }
+  var maxFloor = maxBase - size*p.maxPct/100;
+  var floor=Math.max(dayFloor,maxFloor), left=now-floor;
+  var which = floor===dayFloor ? "daily loss" : "max loss";
+  if(left<=0){ out.innerHTML='<div class="big" style="color:var(--bad)">Limit reached</div><div class="sm">Equity is at or below the '+which+' floor of $'+usd(floor)+'.</div>'; return; }
+  var per = risk>0 ? size*risk/100 : 0, trades = per>0 ? Math.floor(left/per+1e-9) : null;
+  var colour = trades!==null && trades<2 ? 'var(--watch)' : 'var(--good)';
+  out.innerHTML='<div class="big" style="color:'+colour+'">$'+usd(left)+' left</div>'+
+    '<div class="sm">before the '+which+' limit · equity must stay above $'+usd(floor)+'</div>'+
+    (trades!==null ? '<div class="sm">= <b>'+trades+'</b> full losing trade'+(trades===1?'':'s')+' at '+risk+'% ($'+usd(per)+' each)</div>' : '')+
+    '<div class="sm">Daily floor: '+(p.daily>0?'$'+usd(dayFloor):'none')+' · Max loss floor: $'+usd(maxFloor)+'</div>';
+}
+["size","day0","now","hi","risk"].forEach(function(id){ var e=el(id); if(e){ e.addEventListener("input", id==="size"?onSize:calc); e.addEventListener("change", id==="size"?onSize:calc);} });
+el("plan").addEventListener("change", onPlan);
+el("yr").textContent=new Date().getFullYear();
+onPlan(); onSize();
+
+</script>
+<script src="/hit.js" defer></script>
+</body>
+</html>

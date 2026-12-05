@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Calculator Widget — STAALWAG</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --border:#262b35; --text:#e8eaed; --muted:#9aa3af;
+    --accent:#d4a017; --accent2:#2b7a4b; --danger:#b34242; --warn:#3a2f12; --warnb:#6b5718;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); font-size:14px;
+  }
+  .widget{
+    max-width:420px; margin:0 auto; padding:14px 14px 10px;
+    border:1px solid var(--border); border-radius:10px; background:var(--panel);
+  }
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tab{
+    flex:1; text-align:center; padding:8px 6px; border-radius:7px; cursor:pointer;
+    background:#1c212b; color:var(--muted); font-weight:600; font-size:13px; user-select:none;
+    border:1px solid var(--border);
+  }
+  .tab.active{background:var(--accent); color:#1a1200; border-color:var(--accent);}
+  .row{margin-bottom:10px;}
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px;}
+  select, input[type=number]{
+    width:100%; padding:8px 9px; border-radius:7px; border:1px solid var(--border);
+    background:#0f131a; color:var(--text); font-size:14px;
+  }
+  select:focus, input:focus{outline:none; border-color:var(--accent);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .result{
+    margin-top:12px; padding:12px; border-radius:8px; background:#10181c;
+    border:1px solid #1d4b36; text-align:center;
+  }
+  .result .big{font-size:22px; font-weight:700; color:#6fcf97;}
+  .result .small{font-size:12px; color:var(--muted); margin-top:3px;}
+  .result.breach{border-color:#5c2626; background:#1a1010;}
+  .result.breach .big{color:#e38787;}
+  .notice{
+    margin-top:10px; padding:9px 10px; border-radius:7px; background:var(--warn);
+    border:1px solid var(--warnb); color:#e4cf8a; font-size:11.5px; line-height:1.45;
+  }
+  .footnote{
+    margin-top:12px; padding-top:9px; border-top:1px solid var(--border);
+    font-size:10.5px; color:#6b7280; line-height:1.5; text-align:center;
+  }
+  .footnote a{color:#9aa3af;}
+  .powered{
+    display:block; margin-top:6px; font-size:11.5px; font-weight:600; color:var(--accent);
+    text-decoration:none;
+  }
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="tabs">
+    <div class="tab active" data-tab="lot">Lot Size</div>
+    <div class="tab" data-tab="dd">Drawdown Limit</div>
+  </div>
+
+  <!-- LOT SIZE CALCULATOR -->
+  <div id="panel-lot">
+    <div class="row">
+      <label>Instrument</label>
+      <select id="lot-instrument">
+        <option value="gold">Gold (XAUUSD)</option>
+        <option value="forex">Forex pair (standard)</option>
+        <option value="jpy">Forex pair (JPY-quoted)</option>
+        <option value="nas100">NAS100</option>
+        <option value="us30">US30</option>
+        <option value="ger40">GER40 (DAX)</option>
+        <option value="oil">Oil (USOIL/UKOIL)</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="row">
+        <label>Account balance ($)</label>
+        <input type="number" id="lot-balance" value="10000" min="0" step="100">
+      </div>
+      <div class="row">
+        <label>Risk per trade (%)</label>
+        <input type="number" id="lot-risk" value="1" min="0" step="0.1">
+      </div>
+    </div>
+    <div class="row">
+      <label id="lot-stop-label">Stop loss (pips)</label>
+      <input type="number" id="lot-stop" value="20" min="0" step="0.1">
+    </div>
+    <div class="row">
+      <label>Safety margin (%) <span style="color:#6b7280">— buffer for slippage</span></label>
+      <input type="number" id="lot-margin" value="10" min="0" max="50" step="1">
+    </div>
+    <div class="result" id="lot-result">
+      <div class="big" id="lot-out">—</div>
+      <div class="small" id="lot-sub">Enter your numbers above</div>
+    </div>
+    <div class="notice" id="lot-notice">
+      <strong>Why the safety margin:</strong> your real fill price can land a little past your stop — brokers don't guarantee an exact exit, and gaps/slippage are more common on Gold and indices or during news. This margin sizes your trade a bit smaller so a normal slip doesn't push your loss past what you planned. It's a buffer, not a guarantee — always confirm your own broker/firm's execution before trading size you haven't tested.
+    </div>
+  </div>
+
+  <!-- DRAWDOWN CALCULATOR -->
+  <div id="panel-dd" class="hidden">
+    <div class="row">
+      <label>Prop firm</label>
+      <select id="dd-firm">
+        <option value="ftmo">FTMO</option>
+        <option value="fundednext">FundedNext</option>
+        <option value="fundingpips">FundingPips</option>
+        <option value="custom">Custom / Other firm</option>
+      </select>
+    </div>
+    <div class="row" id="dd-plan-row">
+      <label>Plan</label>
+      <select id="dd-plan"></select>
+    </div>
+
+    <div id="dd-custom-fields" class="hidden">
+      <div class="grid2">
+        <div class="row">
+          <label>Daily loss limit (%)</label>
+          <input type="number" id="dd-c-daily" value="5" min="0" step="0.1">
+        </div>
+        <div class="row">
+          <label>Max loss limit (%)</label>
+          <input type="number" id="dd-c-max" value="10" min="0" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <label>Max loss type</label>
+        <select id="dd-c-type">
+          <option value="static">Static (from initial balance)</option>
+          <option value="eod_trailing">Trailing (to highest balance/equity)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="row">
+        <label>Account size ($)</label>
+        <input type="number" id="dd-size" value="100000" min="0" step="1000">
+      </div>
+      <div class="row">
+        <label>Current balance ($)</label>
+        <input type="number" id="dd-bal" value="100000" min="0" step="100">
+      </div>
+    </div>
+    <div class="row">
+      <label>Highest balance reached ($) <span style="color:#6b7280">(for trailing accounts)</span></label>
+      <input type="number" id="dd-hi" value="100000" min="0" step="100">
+    </div>
+
+    <div id="dd-custom-notice" class="notice hidden">
+      <strong>Heads up:</strong> rules vary by firm and change without notice. This uses the numbers you entered — confirm your exact daily/max loss limits on your own dashboard before trading. STAALWAG is not affiliated with and does not represent any prop firm, and is not liable for trading decisions made using this tool.
+    </div>
+
+    <div class="result" id="dd-result">
+      <div class="big" id="dd-out">—</div>
+      <div class="small" id="dd-sub">Select a firm and plan</div>
+    </div>
+    <div style="margin-top:8px; font-size:11px; color:#6b7280; line-height:1.5; text-align:center;">
+      This assumes your stop fills exactly — slippage or a widened spread (common on Gold/indices or during news) can push your account past this floor before your stop closes the trade. Don't trade right up against the limit.
+    </div>
+  </div>
+
+  <div class="footnote">
+    Free tools for sizing trades and checking prop-firm limits. Not affiliated with any broker or prop firm. Not financial advice — always confirm current rules on your own account.
+    <a href="https://staalwag.com/?utm_source=widget&utm_medium=embed" target="_blank" rel="noopener" class="powered">⚡ Powered by STAALWAG</a>
+  </div>
+</div>
+
+<script>
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const which = t.dataset.tab;
+    document.getElementById('panel-lot').classList.toggle('hidden', which!=='lot');
+    document.getElementById('panel-dd').classList.toggle('hidden', which!=='dd');
+  });
+});
+
+// ---------- LOT SIZE ENGINE ----------
+// unit value per 1.00 lot, per 1 pip/point/tick of movement (USD, approx — same model as site's existing calculators)
+const LOT_UNITS = {
+  gold:   { unit: 1,    label:'Stop loss ($ move per oz)', stepHelp:'e.g. 5 = $5 move' },
+  forex:  { unit: 10,   label:'Stop loss (pips)' },
+  jpy:    { unit: 9.1,  label:'Stop loss (pips)' },
+  nas100: { unit: 1,    label:'Stop loss (points)' },
+  us30:   { unit: 1,    label:'Stop loss (points)' },
+  ger40:  { unit: 1.08, label:'Stop loss (points, €≈US$1.08)' },
+  oil:    { unit: 10,   label:'Stop loss (cents move x10 = $ per barrel)' },
+};
+
+function calcLot(){
+  const instKey = document.getElementById('lot-instrument').value;
+  const inst = LOT_UNITS[instKey];
+  document.getElementById('lot-stop-label').textContent = inst.label;
+
+  const balance = parseFloat(document.getElementById('lot-balance').value) || 0;
+  const riskPct = parseFloat(document.getElementById('lot-risk').value) || 0;
+  const stop = parseFloat(document.getElementById('lot-stop').value) || 0;
+  const marginPct = Math.max(0, parseFloat(document.getElementById('lot-margin').value) || 0);
+
+  const riskDollars = balance * (riskPct/100);
+  const adjRiskDollars = riskDollars * (1 - marginPct/100);
+  const out = document.getElementById('lot-out');
+  const sub = document.getElementById('lot-sub');
+
+  if (stop <= 0 || balance <= 0) {
+    out.textContent = '—';
+    sub.textContent = 'Enter your numbers above';
+    return;
+  }
+  const lots = Math.floor((adjRiskDollars / (stop * inst.unit)) * 100 + 1e-9) / 100;
+  out.textContent = (lots > 0 ? lots.toFixed(2) : '0.00') + ' lots';
+  sub.textContent = 'Risking $' + riskDollars.toFixed(2) + ' (' + riskPct + '% of $' + balance.toLocaleString() + ')'
+    + (marginPct > 0 ? ' — sized down ' + marginPct + '% for slippage buffer' : '');
+}
+['lot-instrument','lot-balance','lot-risk','lot-stop','lot-margin'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calcLot);
+  document.getElementById(id).addEventListener('change', calcLot);
+});
+
+// ---------- DRAWDOWN ENGINE ----------
+// Verified presets only: FTMO, FundedNext, FundingPips.
+const FIRM_PLANS = {
+  ftmo: [
+    { id:'2step', label:'2-Step Challenge', daily:5, max:10, type:'static' },
+    { id:'1step', label:'1-Step (Trailing Max Loss)', daily:5, max:10, type:'eod_trailing' },
+  ],
+  fundednext: [
+    { id:'stellar2', label:'Stellar 2-Step', daily:5, max:10, type:'static' },
+    { id:'stellar1', label:'Stellar 1-Step', daily:4, max:6, type:'static' },
+    { id:'stellarlite', label:'Stellar Lite', daily:3, max:5, type:'static' },
+  ],
+  fundingpips: [
+    { id:'1step', label:'1-Step Evaluation', daily:3, max:6, type:'eod_trailing' },
+    { id:'2step', label:'2-Step Evaluation', daily:5, max:10, type:'static' },
+    { id:'2steppro', label:'2-Step Pro', daily:5, max:10, type:'static' },
+    { id:'zero', label:'Zero (Instant Funding)', daily:3, max:5, type:'eod_trailing' },
+  ],
+};
+
+function populatePlans(){
+  const firm = document.getElementById('dd-firm').value;
+  const planSel = document.getElementById('dd-plan');
+  const planRow = document.getElementById('dd-plan-row');
+  const customFields = document.getElementById('dd-custom-fields');
+  const customNotice = document.getElementById('dd-custom-notice');
+
+  if (firm === 'custom') {
+    planRow.classList.add('hidden');
+    customFields.classList.remove('hidden');
+    customNotice.classList.remove('hidden');
+  } else {
+    planRow.classList.remove('hidden');
+    customFields.classList.add('hidden');
+    customNotice.classList.add('hidden');
+    planSel.innerHTML = '';
+    FIRM_PLANS[firm].forEach(p=>{
+      const o = document.createElement('option');
+      o.value = p.id; o.textContent = p.label;
+      planSel.appendChild(o);
+    });
+  }
+  calcDD();
+}
+document.getElementById('dd-firm').addEventListener('change', populatePlans);
+document.getElementById('dd-plan').addEventListener('change', calcDD);
+
+function getActivePlan(){
+  const firm = document.getElementById('dd-firm').value;
+  if (firm === 'custom') {
+    return {
+      daily: parseFloat(document.getElementById('dd-c-daily').value) || 0,
+      max: parseFloat(document.getElementById('dd-c-max').value) || 0,
+      type: document.getElementById('dd-c-type').value,
+    };
+  }
+  const planId = document.getElementById('dd-plan').value;
+  return FIRM_PLANS[firm].find(p=>p.id===planId) || FIRM_PLANS[firm][0];
+}
+
+function calcDD(){
+  const plan = getActivePlan();
+  const size = parseFloat(document.getElementById('dd-size').value) || 0;
+  const bal = parseFloat(document.getElementById('dd-bal').value) || 0;
+  const hi = parseFloat(document.getElementById('dd-hi').value) || 0;
+
+  const out = document.getElementById('dd-out');
+  const sub = document.getElementById('dd-sub');
+  const resultBox = document.getElementById('dd-result');
+
+  if (size <= 0) { out.textContent='—'; sub.textContent='Enter your account size'; return; }
+
+  const dayFloor = bal - (size * (plan.daily/100));
+  const maxBasis = plan.type === 'eod_trailing' ? Math.max(size, hi) : size;
+  const maxFloor = maxBasis - (size * (plan.max/100));
+  const floor = Math.max(dayFloor, maxFloor);
+  const left = bal - floor;
+
+  resultBox.classList.toggle('breach', left <= 0);
+  out.textContent = '$' + left.toFixed(2) + ' left';
+  sub.textContent = 'Floor: $' + floor.toFixed(2) + ' (' + (dayFloor>maxFloor ? 'daily limit binding' : 'max loss limit binding') + ')';
+}
+['dd-size','dd-bal','dd-hi','dd-c-daily','dd-c-max','dd-c-type'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calcDD);
+  document.getElementById(id).addEventListener('change', calcDD);
+});
+
+// init
+calcLot();
+populatePlans();
+</script>
+
+</body>
+</html>

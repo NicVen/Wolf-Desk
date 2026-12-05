@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e15" />
+<title>Oil Lot Size Calculator (USOIL, WTI, Brent) · STAALWAG</title>
+<meta name="description" content="Free oil lot size calculator for USOIL (WTI) and UKOIL (Brent): enter balance, risk % and stop in dollars, pick your broker's barrels per lot, get the lot size." />
+<link rel="canonical" href="https://staalwag.com/oil-lot-size-calculator" />
+<meta property="og:url" content="https://staalwag.com/oil-lot-size-calculator" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STAALWAG" />
+<meta property="og:title" content="Oil lot size calculator (USOIL, WTI, Brent)" />
+<meta property="og:description" content="Free oil lot size calculator for USOIL (WTI) and UKOIL (Brent): enter balance, risk % and stop in dollars, pick your broker's barrels per lot, get the lot size." />
+<meta property="og:image" content="https://staalwag.com/og-staalwag.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "STAALWAG Oil Lot Size Calculator",
+   "url": "https://staalwag.com/oil-lot-size-calculator",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@id": "https://staalwag.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How do you calculate lot size for oil?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Lots = money you are willing to lose \u00f7 (stop distance in dollars \u00d7 barrels per lot). Risking $100 with a $0.80 stop on a 1,000-barrel lot gives 0.12 lots."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many barrels is 1 lot of oil?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On most CFD brokers 1 lot of USOIL or UKOIL is 1,000 barrels, but some use 100 or 10. Check the contract size in your platform's symbol specification."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much is a $0.01 move in oil worth?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On a 1,000-barrel lot, $10 per lot, so $0.10 on 0.01 lots. On a 100-barrel lot, $1 per lot."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  :root{--bg:#0a0e15;--card:#131a26;--card2:#18212f;--line:#1e2a3a;--fg:#e7edf3;--mut:#7d8a9c;
+    --steel:#8aa0b4;--chrome:#c7d2dd;--accent:#6ea8fe;--good:#2ecc71;--bad:#ff5b5b;--watch:#f2c14e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:900;letter-spacing:2px;color:var(--chrome);text-decoration:none}
+  .top a.small{color:var(--steel);font-size:13px;text-decoration:none}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 8px}
+  h2{font-size:19px;margin:30px 0 8px}
+  p,li{color:var(--chrome)}
+  .lead{color:var(--mut);margin:0 0 18px}
+  .calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--steel);margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+    color:var(--fg);font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two label{margin-top:0}
+  .hidden{display:none}
+  .out{margin-top:16px;padding:14px;border-radius:12px;background:#0d131d;border:1px solid var(--line);text-align:center}
+  .big{font-size:34px;font-weight:900}
+  .sm{font-size:14px;color:var(--mut)}
+  .muted{font-size:12px;color:var(--mut);margin-top:12px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#142033,#0f1826);border:1px solid #2a3b55;border-radius:16px;padding:18px;text-align:center}
+  .cta h3{margin:0 0 6px}
+  .btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;background:var(--good);color:#04140a;
+    font-weight:800;text-decoration:none}
+  .faq b{display:block;color:var(--fg);margin-top:14px}
+  footer{margin-top:34px;font-size:12px;color:var(--mut);text-align:center}
+  footer a{color:var(--steel)}
+  select{appearance:auto}
+  .note{font-size:13px;color:var(--mut);margin-top:6px}
+  table.rules{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  table.rules th,table.rules td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  table.rules th{color:var(--steel);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">STAALWAG</a><a class="small" href="/play?s=oil-top">Get the free app &rarr;</a></div>
+  <h1>Oil lot size calculator (USOIL &amp; UKOIL)</h1>
+  <p class="lead">How many lots of crude oil (USOIL / WTI, UKOIL / Brent) keep your loss inside your limit. Enter your stop as a dollar distance and your broker's barrels per lot. Free, no sign-up.</p>
+  <div class="calc">
+    <div class="two">
+      <div><label for="bal">Account balance</label><input id="bal" inputmode="decimal" value="10000"></div>
+      <div><label for="risk">Risk per trade (%)</label><input id="risk" inputmode="decimal" value="1"></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="stop">Stop distance ($ in price)</label><input id="stop" inputmode="decimal" value="0.80"></div>
+      <div><label for="unit">Barrels per 1 lot</label><select id="unit"><option value="1000">1,000 barrels (most brokers)</option><option value="100">100 barrels</option><option value="10">10 barrels</option><option value="c">Other...</option></select></div>
+    </div>
+    <div id="custW" class="hidden" style="margin-top:12px"><label for="cust">Your broker's barrels per lot</label><input id="cust" inputmode="decimal"></div>
+    <div class="out" id="out"></div>
+    <div class="muted">Stop distance is the price gap between entry and stop, e.g. entry 71.40, stop 70.60 = $0.80. Lot sizes are rounded down to a 0.01 step. Education only, not financial advice.</div>
+  </div>
+  <div class="cta">
+    <h3>Size every market, not just oil</h3>
+    <p class="sm" style="margin:0"><b>STAALCALIBUR</b>, our free Android app, works out your lot size from your risk and stop, and shows the trend, trend strength and key levels for gold, forex, indices and crypto.</p>
+    <a class="btn" href="/play?s=oil-page">Get it free on Google Play</a>
+  </div>
+  <h2>The formula</h2>
+  <p><b>Lots = risk in dollars ÷ (stop distance in $ × barrels per lot)</b></p>
+  <h2>Worked example</h2>
+  <p>$10,000 account, 1% risk ($100), $0.80 stop. On a 1,000-barrel lot the stop costs $800 per lot, so you can trade <b>0.12 lots</b>. On a 100-barrel lot it costs $80 per lot: <b>1.25 lots</b>.</p>
+  <h2>How to find your broker's number</h2>
+  <p>In MT5, right-click USOIL (or WTI, XTIUSD) and open <b>Specification</b>. The contract size is the barrels in 1 lot. At 1,000 barrels, every $0.01 move is $10 per lot.</p>
+  <h2>Questions</h2>
+  <div class="faq"><b>How do you calculate lot size for oil?</b><p>Lots = money you are willing to lose ÷ (stop distance in dollars × barrels per lot). Risking $100 with a $0.80 stop on a 1,000-barrel lot gives 0.12 lots.</p><b>How many barrels is 1 lot of oil?</b><p>On most CFD brokers 1 lot of USOIL or UKOIL is 1,000 barrels, but some use 100 or 10. Check the contract size in your platform&#x27;s symbol specification.</p><b>How much is a $0.01 move in oil worth?</b><p>On a 1,000-barrel lot, $10 per lot, so $0.10 on 0.01 lots. On a 100-barrel lot, $1 per lot.</p></div>
+  <h2>Other markets</h2>
+  <p>Gold and forex: <a href="/lot-size-calculator" style="color:var(--accent)">lot size calculator</a> · Indices: <a href="/nas100-lot-size-calculator" style="color:var(--accent)">NAS100</a>, <a href="/us30-lot-size-calculator" style="color:var(--accent)">US30</a>, <a href="/ger40-lot-size-calculator" style="color:var(--accent)">GER40</a> · Commodities: <a href="/silver-lot-size-calculator" style="color:var(--accent)">silver</a>, <a href="/oil-lot-size-calculator" style="color:var(--accent)">oil</a></p>
+  <footer>&copy; <span id="yr"></span> STAALWAG · <a href="/">Home</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/prop-firm-drawdown-calculator">Prop firm drawdown calculator</a> · <a href="/ftmo-drawdown-calculator">FTMO calculator</a> · <a href="/fundednext-drawdown-calculator">FundedNext calculator</a> · <a href="/risk-reward-calculator">Risk reward calculator</a> · <a href="/drawdown-recovery-calculator">Drawdown recovery calculator</a> · <a href="/nas100-lot-size-calculator">NAS100 lot size</a> · <a href="/us30-lot-size-calculator">US30 lot size</a> · <a href="/ger40-lot-size-calculator">GER40 lot size</a> · <a href="/silver-lot-size-calculator">Silver lot size</a> · <a href="/gold-trading-hours">Gold trading hours</a> · <a href="/proof">Track record</a> · <a href="/embed-calculator">Embed this calculator</a> · <a href="/store">STAALCALIBUR app</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a><br>
+  Education only. Not financial advice. Trading carries risk; never risk money you cannot afford to lose.</footer>
+</div>
+<script>
+var STOPTXT=function(s){return "$"+s;}, UNITTXT=function(u){return u.toLocaleString()+" barrels per lot ($"+fmt(u*0.01)+" per $0.01)";};
+
+function el(id){ return document.getElementById(id); }
+function num(id){ return parseFloat(String(el(id).value||"").replace(/[,%$€ ]/g,"")); }
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function calc(){
+  var custom=el("unit").value==="c"; el("custW").className=custom?"":"hidden";
+  var u = custom ? num("cust") : parseFloat(el("unit").value);
+  var bal=num("bal"), risk=bal*num("risk")/100, stop=num("stop"), out=el("out");
+  if(!(risk>0)||!(stop>0)||!(u>0)){ out.innerHTML='<div class="sm">Enter your balance, risk %, stop and contract value.</div>'; return; }
+  var perLot=stop*u, lots=Math.floor(risk/perLot*100+1e-9)/100;
+  if(lots<0.01){ out.innerHTML='<div class="big" style="color:var(--bad)">Too small</div><div class="sm">Even 0.01 lots would risk '+fmt(0.01*perLot)+', more than your '+fmt(risk)+' limit. Use a closer stop or a bigger risk.</div>'; return; }
+  out.innerHTML='<div class="big" style="color:var(--good)">'+lots.toFixed(2)+' lots</div><div class="sm">risking '+fmt(lots*perLot)+' of your '+fmt(risk)+' limit · '+STOPTXT(stop)+' stop · '+UNITTXT(u)+'</div>';
+}
+["bal","risk","stop","unit","cust"].forEach(function(id){ el(id).addEventListener("input",calc); el(id).addEventListener("change",calc); });
+el("yr").textContent=new Date().getFullYear(); calc();
+
+</script>
+<script src="/hit.js" defer></script>
+</body>
+</html>
