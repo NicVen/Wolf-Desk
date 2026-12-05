@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e15" />
+<title>Free Embeddable Trading Calculator Widget · STAALWAG</title>
+<meta name="description" content="Add a free lot size and prop firm drawdown calculator to your site, blog or forum signature. Copy-paste one line of code, no sign-up." />
+<link rel="canonical" href="https://staalwag.com/embed-calculator" />
+<meta property="og:url" content="https://staalwag.com/embed-calculator" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STAALWAG" />
+<meta property="og:title" content="Embed a free trading calculator on your site" />
+<meta property="og:description" content="A free lot size + prop firm drawdown calculator you can embed anywhere with one line of code." />
+<meta property="og:image" content="https://staalwag.com/og-staalwag.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "STAALWAG Embeddable Calculator Widget",
+   "url": "https://staalwag.com/embed-calculator",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any",
+   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+   "publisher": {"@id": "https://staalwag.com/#org"}
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {"@type": "Question", "name": "Is the embeddable calculator widget free?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Copy the embed code and add it to your site, blog post or forum signature at no cost. It keeps a small 'Powered by STAALWAG' link at the bottom."}},
+    {"@type": "Question", "name": "Can I resize the widget?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes, change the width and height attributes on the iframe tag. A minimum width of around 340px and height of 520px is recommended so the full calculator stays readable."}},
+    {"@type": "Question", "name": "Does the widget work on WordPress, forums, or Notion?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Anywhere that allows an iframe or a basic HTML/custom code block. WordPress's Custom HTML block, most forum software, and many link-in-bio tools all support it."}}
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  :root{--bg:#0a0e15;--card:#131a26;--card2:#18212f;--line:#1e2a3a;--fg:#e7edf3;--mut:#7d8a9c;
+    --steel:#8aa0b4;--chrome:#c7d2dd;--accent:#6ea8fe;--good:#2ecc71;--bad:#ff5b5b;--watch:#f2c14e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:900;letter-spacing:2px;color:var(--chrome);text-decoration:none}
+  .top a.small{color:var(--steel);font-size:13px;text-decoration:none}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 8px}
+  h2{font-size:19px;margin:30px 0 8px}
+  p,li{color:var(--chrome)}
+  .lead{color:var(--mut);margin:0 0 18px}
+  .preview{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+  .preview iframe{width:100%;max-width:420px;height:560px;border:0;border-radius:10px}
+  .codebox{position:relative;margin-top:14px}
+  .codebox pre{background:#0d131d;border:1px solid var(--line);border-radius:12px;padding:16px;
+    font-size:12.5px;color:#9fd9b8;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+  .copybtn{position:absolute;top:10px;right:10px;background:var(--card2);border:1px solid var(--line);
+    color:var(--fg);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .copybtn.copied{background:var(--good);color:#04140a;border-color:var(--good)}
+  .muted{font-size:12px;color:var(--mut);margin-top:12px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#142033,#0f1826);border:1px solid #2a3b55;border-radius:16px;padding:18px;text-align:center}
+  .cta h3{margin:0 0 6px}
+  .btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;background:var(--good);color:#04140a;
+    font-weight:800;text-decoration:none}
+  .faq b{display:block;color:var(--fg);margin-top:14px}
+  footer{margin-top:34px;font-size:12px;color:var(--mut);text-align:center}
+  footer a{color:var(--steel)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">STAALWAG</a><a class="small" href="/play?s=embed-top">Get the free app &rarr;</a></div>
+
+  <h1>Embed a free trading calculator on your site</h1>
+  <p class="lead">A lot size calculator (Gold, forex, NAS100, US30, GER40, Oil) and a prop firm drawdown calculator (FTMO, FundedNext, FundingPips, or any custom firm), in one small widget. Free to embed on your blog, forum signature, or trading community site &mdash; no sign-up, no cost.</p>
+
+  <div class="preview">
+    <iframe src="https://staalwag.com/widget" title="STAALWAG trading calculator widget" loading="lazy"></iframe>
+  </div>
+
+  <h2>Copy-paste embed code</h2>
+  <div class="codebox">
+    <button class="copybtn" id="copyBtn" onclick="copyEmbed()">Copy</button>
+    <pre id="embedCode">&lt;iframe src="https://staalwag.com/widget" width="420" height="560" style="border:0;max-width:100%;border-radius:10px;" loading="lazy" title="Trading calculator by STAALWAG"&gt;&lt;/iframe&gt;</pre>
+  </div>
+  <div class="muted">Paste this into a Custom HTML block (WordPress), a raw HTML/embed block (most forums, Notion, Carrd, link-in-bio tools), or directly into your page's HTML. Adjust <code>width</code>/<code>height</code> to fit your layout &mdash; keep at least 340&times;520 so the calculator stays readable.</div>
+
+  <div class="cta">
+    <h3>Want your own numbers front and center?</h3>
+    <p class="sm" style="margin:0"><b>STAALCALIBUR</b>, our free Android app, works out lot sizes and shows trend, strength and key levels for gold, forex, indices, stocks and crypto &mdash; on your phone, not just embedded on a page.</p>
+    <a class="btn" href="/play?s=embed-page">Get it free on Google Play</a>
+  </div>
+
+  <h2>FAQ</h2>
+  <div class="faq">
+    <b>Is it really free?</b>
+    <p>Yes. No account, no API key, no cost. The widget keeps a small "Powered by STAALWAG" credit link at the bottom &mdash; that's the only thing we ask in return.</p>
+    <b>Can I resize it?</b>
+    <p>Yes, change the <code>width</code> and <code>height</code> attributes in the embed code above.</p>
+    <b>Does it work on WordPress / forums / Notion?</b>
+    <p>Anywhere that accepts an iframe or a custom HTML/embed block. That covers WordPress's Custom HTML block, most forum software (vBulletin, XenForo, phpBB signatures and posts), Notion's embed block, Carrd, and similar site builders.</p>
+    <b>Does it track my visitors?</b>
+    <p>No. The widget only runs the calculations in the visitor's own browser and carries a link back to staalwag.com &mdash; nothing else is collected from your site.</p>
+  </div>
+
+  <h2>Other ways to use STAALWAG's tools</h2>
+  <p>Prefer a direct link instead of an embed? Use the full <a href="/lot-size-calculator" style="color:var(--accent)">lot size calculator</a> or the <a href="/prop-firm-drawdown-calculator" style="color:var(--accent)">prop firm drawdown calculator</a> pages.</p>
+
+  <footer>&copy; <span id="yr"></span> STAALWAG · <a href="/">Home</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/pip-value-calculator">Pip value calculator</a> · <a href="/risk-reward-calculator">Risk reward calculator</a> · <a href="/prop-firm-drawdown-calculator">Prop firm drawdown calculator</a> · <a href="/margin-calculator">Margin calculator</a> · <a href="/forex-market-hours">Forex market hours</a> · <a href="/gold-trading-hours">Gold trading hours</a> · <a href="/drawdown-recovery-calculator">Drawdown recovery calculator</a> · <a href="/compound-growth-calculator">Compounding calculator</a> · <a href="/nas100-lot-size-calculator">NAS100 lot size</a> · <a href="/silver-lot-size-calculator">Silver lot size</a> · <a href="/ger40-lot-size-calculator">GER40 lot size</a> · <a href="/oil-lot-size-calculator">Oil lot size</a> · <a href="/ftmo-drawdown-calculator">FTMO calculator</a> · <a href="/fundednext-drawdown-calculator">FundedNext calculator</a> · <a href="/how-much-is-0-01-lot-gold">0.01 lot of gold</a> · <a href="/what-is-a-lot-in-forex">What is a lot?</a> · <a href="/embed-calculator">Embed this calculator</a> · <a href="/store">STAALCALIBUR app</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a><br>
+  Education only. Not financial advice. Trading carries risk; never risk money you cannot afford to lose.</footer>
+</div>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+function copyEmbed(){
+  const text = document.getElementById('embedCode').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+</script>
+</body>
+</html>

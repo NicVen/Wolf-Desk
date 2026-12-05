@@ -1,69 +1,84 @@
-"""Tell Bing (and the other IndexNow search engines) about staalwag.com pages.
+"""IndexNow: tell Bing, Yandex, Seznam, Naver and others about staalwag.com pages
+in one ping, instead of waiting for them to crawl.
 
-Google finds pages through the sitemap and Search Console. Bing, Yahoo,
-DuckDuckGo, Yandex, Seznam and Naver take a direct "these pages exist" ping
-instead (IndexNow, free, no account). Bing also feeds the search behind
-several AI assistants, so this is cheap reach for the free calculator pages.
+    python3 indexnow.py                 # submit every page in serve.py's SITEMAP_PATHS
+    python3 indexnow.py /us30-lot-size-calculator /proof   # submit just these
 
-How it works: serve.py serves the key file at /<KEY>.txt, which proves the
-ping comes from the site owner. Once after each start, if the list of pages
-changed since the last ping, this module sends the full list once. A new
-calculator page goes out automatically on the next deploy. Nothing here can
-stop the site: it runs in a background thread and swallows errors.
+The key below is public by design: search engines check it by fetching
+https://staalwag.com/<KEY>.txt, which serve.py answers with the key.
 """
-import hashlib
-import json
-import os
-import sys
-import time
-import urllib.request
+import json, os, re, sys, urllib.request, urllib.error
 
-KEY = "9d74765645093bc7c0e3c5b1d81fa12b"   # public by design (served as /<KEY>.txt)
-KEY_PATH = "/%s.txt" % KEY
-ENDPOINT = "https://api.indexnow.org/indexnow"
-HERE = os.path.dirname(os.path.abspath(__file__))
-STATE = os.path.join(HERE, "data", "indexnow_sent.txt")
+KEY = "5148bb204632d02a0c848546be020c41"
+HOST = "staalwag.com"
+SITE = "https://" + HOST
 
 
-def _digest(urls):
-    return hashlib.sha256("\n".join(sorted(urls)).encode()).hexdigest()
+def sitemap_paths():
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = open(os.path.join(here, "serve.py"), encoding="utf-8").read()
+    m = re.search(r"SITEMAP_PATHS\s*=\s*\[([^\]]*)\]", src)
+    return re.findall(r'"(/[^"]*)"', m.group(1)) if m else ["/"]
 
 
-def ping(site_url, urls, timeout=20):
-    """Send the page list. Returns the HTTP status (200/202 = accepted)."""
-    host = site_url.split("://", 1)[-1].strip("/")
-    body = json.dumps({"host": host, "key": KEY,
-                       "keyLocation": site_url.rstrip("/") + KEY_PATH,
-                       "urlList": list(urls)}).encode()
-    req = urllib.request.Request(ENDPOINT, data=body, method="POST",
+def submit(paths):
+    body = json.dumps({"host": HOST, "key": KEY, "keyLocation": "%s/%s.txt" % (SITE, KEY),
+                       "urlList": [SITE + p for p in paths]}).encode()
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
                                  headers={"Content-Type": "application/json; charset=utf-8"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception as e:
+        print("IndexNow error:", e); return 0
 
 
-def ping_if_changed(site_url, urls):
-    """Ping only when the page list differs from the last accepted ping."""
-    d = _digest(urls)
+if __name__ == "__main__":
+    paths = sys.argv[1:] or sitemap_paths()
+    code = submit(paths)
+    meaning = {200: "accepted", 202: "accepted (key being checked)", 400: "bad request",
+               403: "key not valid (is /%s.txt served?)" % KEY, 422: "URLs don't match the host", 429: "too many requests"}
+    print("IndexNow: %d URLs -> HTTP %s %s" % (len(paths), code, meaning.get(code, "")))
+    sys.exit(0 if code in (200, 202) else 1)
+
+
+# ---- Automatic ping after each deploy ---------------------------------------
+# serve.py starts run_once_later() in a background thread. It sends the page
+# list once, and only when it changed since the last accepted ping, so a new
+# calculator page reaches Bing on the next deploy with no one running anything.
+import hashlib, time  # noqa: E402
+
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "indexnow_sent.txt")
+
+
+def _digest(paths):
+    return hashlib.sha256("\n".join(sorted(paths)).encode()).hexdigest()
+
+
+def ping_if_changed(paths):
+    """Submit only if the page list differs from the last accepted ping."""
+    d = _digest(paths)
     try:
         if open(STATE).read().strip() == d:
             return None
     except OSError:
         pass
-    status = ping(site_url, urls)
-    if status in (200, 202):
+    code = submit(paths)
+    if code in (200, 202):
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         with open(STATE, "w") as f:
             f.write(d)
-    return status
+    return code
 
 
-def run_once_later(site_url, urls, delay=90):
-    """Background-thread entry: wait for the site to be up, then ping once.
-    Only on the Linux server (a Windows test copy must not ping)."""
+def run_once_later(paths, delay=90):
+    """Thread entry. Linux server only (a Windows test copy must not ping)."""
     if not sys.platform.startswith("linux") or os.environ.get("INDEXNOW", "1") == "0":
         return
     time.sleep(delay)
     try:
-        print("IndexNow:", ping_if_changed(site_url, urls))
+        print("IndexNow:", ping_if_changed(list(paths)))
     except Exception as e:  # noqa: BLE001
         print("IndexNow: skipped:", e)

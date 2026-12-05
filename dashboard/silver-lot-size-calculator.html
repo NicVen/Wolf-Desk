@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e15" />
+<title>Silver Lot Size Calculator (XAGUSD) · Position Size · STAALWAG</title>
+<meta name="description" content="Free silver lot size calculator for XAGUSD: enter your balance, risk % and stop in dollars, pick your broker's ounces per lot, and get the exact lot size." />
+<link rel="canonical" href="https://staalwag.com/silver-lot-size-calculator" />
+<meta property="og:url" content="https://staalwag.com/silver-lot-size-calculator" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STAALWAG" />
+<meta property="og:title" content="Silver (XAGUSD) lot size calculator" />
+<meta property="og:description" content="How many lots of silver for your risk and stop? Works with 5,000 oz, 1,000 oz or any contract size." />
+<meta property="og:image" content="https://staalwag.com/og-staalwag.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "STAALWAG Silver Lot Size Calculator",
+   "url": "https://staalwag.com/silver-lot-size-calculator",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any",
+   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+   "publisher": {"@id": "https://staalwag.com/#org"}
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {"@type": "Question", "name": "How do you calculate lot size for silver?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Lots = money you are willing to lose / (stop distance in dollars x ounces per lot). Risking $100 with a $0.30 stop on a 5,000 oz lot: $0.30 x 5,000 = $1,500 per lot, so 0.06 lots."}},
+    {"@type": "Question", "name": "How many ounces is 1 lot of silver?",
+     "acceptedAnswer": {"@type": "Answer", "text": "On most forex and CFD brokers 1 standard lot of XAGUSD is 5,000 ounces. Some brokers use 1,000 oz or 100 oz. Check the contract size in your platform's symbol specification."}},
+    {"@type": "Question", "name": "How much is a $0.01 move in silver worth?",
+     "acceptedAnswer": {"@type": "Answer", "text": "On a 5,000 oz lot, a $0.01 move is worth $50 per lot, so $0.50 on 0.01 lots. On a 1,000 oz lot it is $10 per lot."}},
+    {"@type": "Question", "name": "Why does silver move more than gold in percentage terms?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Gold is held mostly as a store of value, so its price mainly reacts to interest rates and safe-haven demand. Silver has that same driver plus heavy industrial use in electronics, solar panels and batteries, so it also reacts to manufacturing demand and recession fears. Two demand drivers pulling in different directions tends to produce bigger daily swings than gold on the same percentage basis."}},
+    {"@type": "Question", "name": "What is the gold/silver ratio and should it change my lot size?",
+     "acceptedAnswer": {"@type": "Answer", "text": "The gold/silver ratio is the gold price divided by the silver price, showing how many ounces of silver one ounce of gold buys. It is a sentiment gauge some traders watch, not an input to position sizing. Your lot size still comes from your account risk and your stop distance, not from the ratio."}}
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  :root{--bg:#0a0e15;--card:#131a26;--card2:#18212f;--line:#1e2a3a;--fg:#e7edf3;--mut:#7d8a9c;
+    --steel:#8aa0b4;--chrome:#c7d2dd;--accent:#6ea8fe;--good:#2ecc71;--bad:#ff5b5b;--watch:#f2c14e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:900;letter-spacing:2px;color:var(--chrome);text-decoration:none}
+  .top a.small{color:var(--steel);font-size:13px;text-decoration:none}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 8px}
+  h2{font-size:19px;margin:30px 0 8px}
+  p,li{color:var(--chrome)}
+  .lead{color:var(--mut);margin:0 0 18px}
+  .calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--steel);margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+    color:var(--fg);font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two label{margin-top:0}
+  .hidden{display:none}
+  .out{margin-top:16px;padding:14px;border-radius:12px;background:#0d131d;border:1px solid var(--line);text-align:center}
+  .big{font-size:34px;font-weight:900}
+  .sm{font-size:14px;color:var(--mut)}
+  .muted{font-size:12px;color:var(--mut);margin-top:12px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#142033,#0f1826);border:1px solid #2a3b55;border-radius:16px;padding:18px;text-align:center}
+  .cta h3{margin:0 0 6px}
+  .btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;background:var(--good);color:#04140a;
+    font-weight:800;text-decoration:none}
+  .faq b{display:block;color:var(--fg);margin-top:14px}
+  footer{margin-top:34px;font-size:12px;color:var(--mut);text-align:center}
+  footer a{color:var(--steel)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">STAALWAG</a><a class="small" href="/play?s=silver-top">Get the free app &rarr;</a></div>
+
+  <h1>Silver lot size calculator (XAGUSD)</h1>
+  <p class="lead">How many lots of silver keep your loss inside your limit. Enter your stop as a dollar distance and pick your broker's contract size. Free, no sign-up.</p>
+
+  <div class="calc">
+    <div class="two">
+      <div><label for="agBal">Account balance ($)</label><input id="agBal" inputmode="decimal" value="10000"></div>
+      <div><label for="agRisk">Risk per trade (%)</label><input id="agRisk" inputmode="decimal" value="1"></div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="agStop">Stop distance ($ in price)</label><input id="agStop" inputmode="decimal" value="0.30"></div>
+      <div><label for="agOz">Ounces per 1 lot</label><select id="agOz">
+        <option value="5000">5,000 oz (most brokers)</option><option value="1000">1,000 oz</option><option value="100">100 oz</option><option value="c">Other...</option></select></div>
+    </div>
+    <div id="agCustW" class="hidden" style="margin-top:12px"><label for="agCust">Your broker's ounces per lot</label><input id="agCust" inputmode="decimal" placeholder="e.g. 2500"></div>
+    <div class="out" id="agOut"></div>
+    <div class="muted">Stop distance is the price gap between entry and stop, e.g. entry 31.20, stop 30.90 = $0.30. Lot sizes are rounded down to your broker's 0.01 step. Education only, not financial advice.</div>
+  </div>
+
+  <div class="cta">
+    <h3>Size every market, not just silver</h3>
+    <p class="sm" style="margin:0"><b>STAALCALIBUR</b>, our free Android app, works out your lot size from your risk and stop, and shows the trend, trend strength and key levels for gold, forex, indices, stocks and crypto.</p>
+    <a class="btn" href="/play?s=silver-page">Get it free on Google Play</a>
+  </div>
+
+  <h2>The formula</h2>
+  <p><b>Lots = risk in dollars &divide; (stop distance in $ &times; ounces per lot).</b></p>
+
+  <h2>Worked example: $10,000 account, 1% risk, $0.30 stop</h2>
+  <p>1% of $10,000 is $100. On a 5,000 oz lot, a $0.30 stop costs $0.30 &times; 5,000 = $1,500 per lot, so you can trade <b>0.06 lots</b> (risking $90). On a 1,000 oz lot the same stop costs $300 per lot, so the size is <b>0.33 lots</b> (risking $99). Same trade, same risk, five times the lot number. That's why the contract size matters.</p>
+
+  <h2>A tighter-stop example on a smaller account</h2>
+  <p>$2,000 account, 0.5% risk, $0.12 stop, 5,000 oz lot: risk is $10, and the stop costs $0.12 &times; 5,000 = $600 per lot, so the size is <b>0.01 lots</b> (risking $6). Drop the lot size by even one broker-step on a stop this tight and you either risk nothing (an un-tradeable size) or blow past your 0.5% limit &mdash; small accounts with narrow stops are exactly where rounding errors in lot size hurt the most.</p>
+
+  <h2>Why silver isn't "small gold"</h2>
+  <p>Gold (XAUUSD) is usually 100 oz per lot; silver is usually 5,000 oz, so the dollar math is a different shape before you even get to volatility. The bigger difference is what moves each metal: gold is held mostly as a store of value and tracks interest rates and safe-haven flows, while silver carries that same driver plus real industrial demand from electronics, solar panels and batteries. Two demand drivers pulling at once is why silver routinely swings harder than gold on a same-day percentage basis &mdash; a 0.10 lot of silver can carry far more risk than the same lot count in gold would suggest. Always size from the stop, never from habit or from what "felt normal" in gold.</p>
+
+  <h2>The gold/silver ratio (context, not a sizing input)</h2>
+  <p>Divide the gold price by the silver price and you get the gold/silver ratio &mdash; how many ounces of silver one ounce of gold currently buys. Some traders watch it as a rough sentiment gauge: a high ratio means silver is cheap relative to gold, a low ratio means the reverse. It's useful background reading, but it doesn't belong in your lot-size math &mdash; your size still comes only from account risk, stop distance and contract size, the three inputs above.</p>
+
+  <h2>How to find your broker's contract size</h2>
+  <p>In MT5, long-press or right-click XAGUSD and open <b>Specification</b>. The <b>contract size</b> is the ounces in 1 lot. If your account isn't in dollars, the broker converts the result.</p>
+
+  <h2>Other markets</h2>
+  <p>For gold and forex, use the <a href="/lot-size-calculator" style="color:var(--accent)">lot size calculator</a>. For indices, the <a href="/nas100-lot-size-calculator" style="color:var(--accent)">NAS100</a> and <a href="/us30-lot-size-calculator" style="color:var(--accent)">US30</a> lot size calculators. To check what a $0.01 move is worth, the <a href="/pip-value-calculator" style="color:var(--accent)">pip value calculator</a>.</p>
+
+  <h2>Questions traders ask about silver specifically</h2>
+  <div class="faq">
+    <b>Why does silver move more than gold in percentage terms?</b>
+    <p>Gold reacts mainly to rates and safe-haven demand. Silver has that plus industrial demand from electronics, solar and batteries, so two demand drivers are pulling on the price instead of one &mdash; that combination is why silver tends to swing harder, day to day, than gold.</p>
+    <b>Should the gold/silver ratio change my lot size?</b>
+    <p>No. It's a sentiment gauge, not a sizing input. Your lot size comes only from your account risk, stop distance, and contract size &mdash; the ratio doesn't enter the formula.</p>
+  </div>
+
+  <footer>&copy; <span id="yr"></span> STAALWAG · <a href="/">Home</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/pip-value-calculator">Pip value calculator</a> · <a href="/risk-reward-calculator">Risk reward calculator</a> · <a href="/prop-firm-drawdown-calculator">Prop firm drawdown calculator</a> · <a href="/margin-calculator">Margin calculator</a> · <a href="/forex-market-hours">Forex market hours</a> · <a href="/gold-trading-hours">Gold trading hours</a> · <a href="/drawdown-recovery-calculator">Drawdown recovery calculator</a> · <a href="/compound-growth-calculator">Compounding calculator</a> · <a href="/nas100-lot-size-calculator">NAS100 lot size</a> · <a href="/us30-lot-size-calculator">US30 lot size</a> · <a href="/ger40-lot-size-calculator">GER40 lot size</a> · <a href="/oil-lot-size-calculator">Oil lot size</a> · <a href="/ftmo-drawdown-calculator">FTMO calculator</a> · <a href="/fundednext-drawdown-calculator">FundedNext calculator</a> · <a href="/how-much-is-0-01-lot-gold">0.01 lot of gold</a> · <a href="/what-is-a-lot-in-forex">What is a lot?</a> · <a href="/embed-calculator">Embed this calculator</a> · <a href="/store">STAALCALIBUR app</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a><br>
+  Education only. Not financial advice. Trading carries risk; never risk money you cannot afford to lose.</footer>
+</div>
+<script>
+function el(id){ return document.getElementById(id); }
+function num(id){ return parseFloat(String(el(id).value||"").replace(/[,%$ ]/g,"")); }
+function usd(n){ return (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function calc(){
+  var custom=el("agOz").value==="c";
+  el("agCustW").className = custom ? "" : "hidden";
+  var oz = custom ? num("agCust") : parseFloat(el("agOz").value);
+  var bal=num("agBal"), risk=bal*num("agRisk")/100, stop=num("agStop"), out=el("agOut");
+  if(!(risk>0) || !(stop>0) || !(oz>0)){ out.innerHTML='<div class="sm">Enter your balance, risk %, stop distance and ounces per lot.</div>'; return; }
+  var perLot=stop*oz, lots=Math.floor(risk/perLot*100+1e-9)/100;
+  if(lots<0.01){ out.innerHTML='<div class="big" style="color:var(--bad)">Too small</div><div class="sm">Even 0.01 lots would risk $'+usd(0.01*perLot)+', more than your $'+usd(risk)+'. Use a closer stop or a bigger risk.</div>'; return; }
+  out.innerHTML='<div class="big" style="color:var(--good)">'+lots.toFixed(2)+' lots</div><div class="sm">risking $'+usd(lots*perLot)+' of your $'+usd(risk)+' limit · $'+stop+' stop on '+oz.toLocaleString()+' oz per lot · $0.01 move = $'+usd(oz*0.01)+' per lot</div>';
+}
+["agBal","agRisk","agStop","agOz","agCust"].forEach(function(id){ el(id).addEventListener("input", calc); el(id).addEventListener("change", calc); });
+el("yr").textContent=new Date().getFullYear();
+calc();
+</script>
+<script src="/hit.js" defer></script>
+</body>
+</html>

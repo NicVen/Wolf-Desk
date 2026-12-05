@@ -74,7 +74,7 @@ class SeoTest(unittest.TestCase):
 
     def test_indexnow_key_file(self):
         import indexnow
-        code, _, body = self.get(indexnow.KEY_PATH)
+        code, _, body = self.get("/%s.txt" % indexnow.KEY)
         self.assertEqual(code, 200)
         self.assertEqual(body.strip(), indexnow.KEY)
 
@@ -82,18 +82,18 @@ class SeoTest(unittest.TestCase):
         import tempfile
         import indexnow
         sent = []
-        real_ping, real_state = indexnow.ping, indexnow.STATE
-        indexnow.ping = lambda site, urls: sent.append(list(urls)) or 202
+        real_submit, real_state = indexnow.submit, indexnow.STATE
+        indexnow.submit = lambda paths: sent.append(list(paths)) or 202
         indexnow.STATE = os.path.join(tempfile.mkdtemp(), "sent.txt")
         try:
-            urls = ["https://staalwag.com/", "https://staalwag.com/store"]
-            self.assertEqual(indexnow.ping_if_changed("https://staalwag.com", urls), 202)
-            self.assertIsNone(indexnow.ping_if_changed("https://staalwag.com", urls))
-            urls.append("https://staalwag.com/new-page")
-            self.assertEqual(indexnow.ping_if_changed("https://staalwag.com", urls), 202)
+            paths = ["/", "/store"]
+            self.assertEqual(indexnow.ping_if_changed(paths), 202)
+            self.assertIsNone(indexnow.ping_if_changed(paths))
+            paths.append("/new-page")
+            self.assertEqual(indexnow.ping_if_changed(paths), 202)
             self.assertEqual(len(sent), 2)
         finally:
-            indexnow.ping, indexnow.STATE = real_ping, real_state
+            indexnow.submit, indexnow.STATE = real_submit, real_state
 
     def test_www_redirects_to_apex(self):
         code, hdrs, _ = self.get("/store?ref=x", "www.staalwag.com")
