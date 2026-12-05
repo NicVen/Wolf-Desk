@@ -147,7 +147,7 @@ function renderPlay(g){
       : "Not connected yet. Once the one-time Google setup is done, installs, uninstalls and countries from Play Console appear here every day.")+'</div>';
     return;
   }
-  el("gpWhen").textContent="· up to "+(d.latest_day||"?")+" (Google is about 1–2 days behind)";
+  el("gpWhen").textContent="· up to "+(d.latest_day||"?")+" (Google is about 1–2 days behind"+(d.quiet_days?"; it writes nothing on days with no installs and hides very small numbers, so quiet days show as 0":"")+")";
   var rows=d.daily.map(function(r){ return {day:r.day, installs:r.installs, uninstalls:r.uninstalls}; });
   box.innerHTML='<div class="tiles">'+
     tile(d.active_devices,"Phones that have it installed now","#6ea8ff")+
