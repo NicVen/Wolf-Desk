@@ -48,6 +48,7 @@ from guardian import propfirms as guardian_propfirms
 import app_tools
 import app_stats
 import play_sync
+import indexnow
 from scout.news import headlines
 
 PORT        = int(os.environ.get("PORT", "8777"))
@@ -781,6 +782,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(200, robots_txt(host), "text/plain; charset=utf-8"); return
         if path == "/sitemap.xml":
             self._send(200, SITEMAP_XML, "application/xml; charset=utf-8"); return
+        if path == indexnow.KEY_PATH and host == "staalwag.com":
+            self._send(200, indexnow.KEY, "text/plain; charset=utf-8"); return
 
         # Telegram login redirect target
         if path == "/auth":
@@ -1224,6 +1227,8 @@ if __name__ == "__main__":
     # Watchdog: restarts dead threads, alerts ADMIN_IDS, feeds /health.
     threading.Thread(target=watchdog.main, daemon=True).start()
     threading.Thread(target=play_sync.loop, daemon=True).start()   # Google Play stats, every 6h
+    threading.Thread(target=indexnow.run_once_later, daemon=True,   # tell Bing about new pages
+                     args=(SITE_URL, [SITE_URL + p for p in SITEMAP_PATHS])).start()
     class Server(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
         daemon_threads = True
