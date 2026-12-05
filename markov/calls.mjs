@@ -16,6 +16,18 @@ export const HOLD_HOURS = parseFloat(process.env.HOLD_HOURS || "12");
 export const DROP_PAIRS = (process.env.DROP_PAIRS ?? "EURUSD,EURGBP")
   .split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
 
+// RETIRED (2026-12-05): the forward paper test failed. 241 real calls since
+// 4 Oct 2026 scored PF 0.90 before costs (average win 0.35R, average loss
+// 0.33R, 46% wins): no edge. Markets that won in the first half broke even in
+// the second, so dropping the "bad" markets would only be curve-fitting.
+// Retired = no new calls; open calls still close and post their result, and
+// /signals.json keeps the full record. MARKOV_RETIRED=false restarts calls.
+export const RETIRED = (process.env.MARKOV_RETIRED ?? "true") !== "false";
+// A call needs a live price. If the newest 1H bar is older than this, the
+// market is closed (weekend/holiday) and no call is opened. Before this,
+// 23 weekend calls "closed" at exactly their entry price and padded the count.
+export const MAX_BAR_AGE_H = parseFloat(process.env.MAX_BAR_AGE_H || "2");
+
 const round = (x) => parseFloat(Number(x).toFixed(5));
 
 // Entry/stop/target for a VALID analyze() result. Selection (which setups are
@@ -86,7 +98,9 @@ export function resolveCall(call, bars, now = Date.now()) {
 //   book: { [pair]: openCall }
 // Returns { open: call|null, close: closedCall|null } -- at most one of each.
 export function decide(book, r, now = Date.now()) {
+  if (RETIRED) return { open: null, close: null };
   if (r?.setup?.quality !== "VALID" || DROP_PAIRS.includes(r.symbol)) return { open: null, close: null };
+  if (r.barT != null && now - r.barT * 1000 > MAX_BAR_AGE_H * 3600 * 1000) return { open: null, close: null };  // market closed
   const cur = book[r.symbol];
   if (cur && cur.direction === r.setup.direction) return { open: null, close: null };  // same idea, stay quiet
   let close = null;

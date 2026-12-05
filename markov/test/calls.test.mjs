@@ -1,7 +1,9 @@
 // cd markov && node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decide, resolveCall, planTrade, fmtClose, DROP_PAIRS } from "../calls.mjs";
+// The bot ships retired (no new calls); these tests check the call logic itself.
+process.env.MARKOV_RETIRED = "false";
+const { decide, resolveCall, planTrade, fmtClose, DROP_PAIRS } = await import("../calls.mjs");
 
 const H = 3600;
 const T0 = Date.UTC(2026, 9, 1, 8) ;          // ms
@@ -66,4 +68,23 @@ test("stop, target and the 12h time-stop each close the call", () => {
 test("the entry bar itself does not decide the outcome", () => {
   const c = planTrade(valid("A", "BUY"), T0);
   assert.equal(resolveCall(c, [bar(0, 90, 101, 100)], T0 + H * 1000), null);
+});
+
+test("no call when the market is closed (newest bar too old)", () => {
+  const book = {};
+  const weekend = T0 + 30 * H * 1000;          // newest bar is 30h old
+  assert.equal(decide(book, valid("USDCHF", "BUY"), weekend).open, null);
+  assert.equal(Object.keys(book).length, 0);
+  assert.ok(decide(book, valid("USDCHF", "BUY"), T0 + 1 * H * 1000).open);
+});
+
+test("retired by default: no new calls, open calls still settle", async () => {
+  delete process.env.MARKOV_RETIRED;
+  const m = await import("../calls.mjs?retired");
+  assert.equal(m.RETIRED, true);
+  const book = {};
+  assert.equal(m.decide(book, valid("XAUUSD", "BUY"), T0).open, null);
+  const open = planTrade(valid("XAUUSD", "BUY", 100, 1), T0);
+  const done = m.resolveCall(open, [bar(1, 99, 113, 112)], T0 + 2 * H * 1000);
+  assert.equal(done.reason, "target");
 });
