@@ -61,6 +61,22 @@ class AppStatsTest(unittest.TestCase):
         self.assertEqual(cc["GB"]["play_taps_30d"], 1)
         self.assertEqual(cc["ZA"]["country"], "South Africa")
 
+    def test_markets_tabs_and_journey(self):
+        r, tz = app_stats.record, "Pacific/Auckland"
+        for dev in ("p1", "p2", "p3"):
+            r({"e": "open", "d": "phone-" + dev, "tz": tz, "app": 1}, DAY)
+        r({"e": "tab", "k": "fx", "d": "phone-p1", "tz": tz, "app": 1}, DAY)
+        r({"e": "market", "k": "Gold", "d": "phone-p1", "tz": tz, "app": 1}, DAY)
+        r({"e": "market", "k": "Gold", "d": "phone-p2", "tz": tz, "app": 1}, DAY)
+        r({"e": "market", "k": "EUR/USD", "d": "phone-p1", "tz": tz, "app": 1}, DAY)
+        r({"e": "tool", "k": "risk-sizer", "d": "phone-p1", "tz": tz, "app": 1}, DAY)
+        r({"e": "open", "d": "phone-p1", "tz": tz, "app": 1}, DAY + datetime.timedelta(days=1))
+        s = app_stats.stats(DAY + datetime.timedelta(days=1))
+        self.assertEqual(s["markets_30d"], [{"market": "gold", "opens": 2}, {"market": "eurusd", "opens": 1}])
+        self.assertEqual(s["tabs_30d"], [{"tab": "fx", "picks": 1}])
+        self.assertEqual(s["funnel"], {"used_app": 3, "looked_at_market": 2, "used_a_tool": 1, "came_back": 1})
+        self.assertNotIn("phone-p1", json.dumps(s))
+
     def test_ignores_junk(self):
         self.assertFalse(app_stats.record({"e": "hack", "k": "x"}))
         self.assertFalse(app_stats.record("nope"))
