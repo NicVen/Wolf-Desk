@@ -13,6 +13,8 @@ Events (POST /hit, JSON):  {"e": kind, "k": key, "tz": "...", "d": install id, "
   play  - a "Get it on Google Play" button was tapped (k = page name)
   open  - the app was opened                          (app=1 when it runs installed)
   tool  - a tool inside the app was opened            (k = tool name)
+  market - a market's read was opened in the app      (k = market name, e.g. gold)
+  tab   - an asset-class tab was picked in the app    (k = commodities / fx / ...)
 
 Deterministic, free, no third-party service. Nothing here can stop the app or
 site working: callers wrap it in try/except.
@@ -28,7 +30,8 @@ import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("APP_STATS_DB", os.path.join(HERE, "data", "app_stats.db"))
-KINDS = ("view", "play", "open", "tool")
+KINDS = ("view", "play", "open", "tool", "market", "tab")
+APP_KINDS = ("open", "tool", "market", "tab")   # happen inside the app (count the device)
 QUIET_DAYS = 30          # an installed phone not seen for 30 days = probably uninstalled
 KEEP_DAYS = 400          # daily rows older than this are pruned
 _LOCK = threading.Lock()
@@ -62,6 +65,7 @@ def _conn():
                                            cc TEXT, app INTEGER DEFAULT 0, opens INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS active(day TEXT, id TEXT, PRIMARY KEY(day, id));
         CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+        CREATE TABLE IF NOT EXISTS did(id TEXT, kind TEXT, PRIMARY KEY(id, kind));
     """)
     return c
 
@@ -97,7 +101,7 @@ def record(event, now=None):
         try:
             c.execute("INSERT INTO daily(day, kind, key, cc, n) VALUES(?,?,?,?,1) "
                       "ON CONFLICT(day, kind, key, cc) DO UPDATE SET n=n+1", (day, kind, key, cc))
-            if kind in ("open", "tool"):
+            if kind in APP_KINDS:
                 did = _dev_id(c, event.get("d"))
                 if did:
                     app = 1 if event.get("app") else 0
@@ -107,6 +111,7 @@ def record(event, now=None):
                               "cc=CASE WHEN excluded.cc!='??' THEN excluded.cc ELSE cc END",
                               (did, day, day, cc, app, 1 if kind == "open" else 0))
                     c.execute("INSERT OR IGNORE INTO active(day, id) VALUES(?, ?)", (day, did))
+                    c.execute("INSERT OR IGNORE INTO did(id, kind) VALUES(?, ?)", (did, kind))
             c.commit()
         finally:
             c.close()
@@ -177,6 +182,16 @@ def stats(now=None):
             pages = sorted(set(views_7) | set(play_7), key=lambda k: -views_7.get(k, 0))
             page_rows = [{"page": k, "views": views_7.get(k, 0), "play_taps": play_7.get(k, 0)} for k in pages]
 
+            markets = [{"market": k, "opens": n} for k, n in by("market", "key", d30[0])]
+            tabs = [{"tab": k, "picks": n} for k, n in by("tab", "key", d30[0])]
+            # How far people get: every phone/browser that used the app, then each step.
+            fdev = lambda kind: one("SELECT COUNT(*) FROM did WHERE kind=?", kind)
+            funnel = {"used_app": one("SELECT COUNT(*) FROM devices"),
+                      "looked_at_market": fdev("market"),
+                      "used_a_tool": fdev("tool"),
+                      "came_back": one("SELECT COUNT(*) FROM (SELECT id FROM active GROUP BY id "
+                                       "HAVING COUNT(*)>1)")}
+
             inst_cc = dict(c.execute("SELECT cc, COUNT(*) FROM devices WHERE app=1 GROUP BY cc").fetchall())
             act_cc = dict(c.execute("SELECT d.cc, COUNT(DISTINCT a.id) FROM active a JOIN devices d ON d.id=a.id "
                                     "WHERE a.day>=? GROUP BY d.cc", (d7[0],)).fetchall())
@@ -197,6 +212,7 @@ def stats(now=None):
                          "views_7d": total("view", d7[0]), "views_30d": total("view", d30[0]),
                          "play_taps_7d": total("play", d7[0]), "play_taps_30d": total("play", d30[0])},
                 "chart": chart, "tools_30d": tools, "pages_7d": page_rows, "countries": countries,
+                "markets_30d": markets, "tabs_30d": tabs, "funnel": funnel,
             }
         finally:
             c.close()

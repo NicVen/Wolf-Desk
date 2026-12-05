@@ -79,6 +79,19 @@ td.r,th.r{text-align:right}
     </div>
   </div>
 
+  <h2>What pulls people in? (inside the app)</h2>
+  <div class="funnel" id="journey"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div>
+      <h3 class="mut" style="margin:6px 0">Markets people open (30 days)</h3>
+      <div class="card"><table id="markets"></table></div>
+    </div>
+    <div>
+      <h3 class="mut" style="margin:6px 0">Tabs people pick (30 days)</h3>
+      <div class="card"><table id="tabs"></table></div>
+    </div>
+  </div>
+
   <div class="note">
     <b>Google Play numbers</b> come straight from Google's daily reports (synced every 6 hours). <b>Inside the app</b> counts what happens in the app and on staalwag.com. "Phones with the app" means phones that opened the installed app at least once since counting started.
     "Probably uninstalled" means installed phones not opened for 30 days or more.<br><br>
@@ -126,6 +139,19 @@ function render(d){
     '<div class="step"><div class="n" style="color:var(--amber)">'+fmt(s.play_taps_7d)+'</div><div class="mut">Tapped "Get it on Google Play"</div></div><div class="arrow">→</div>'+
     '<div class="step"><div class="n" style="color:var(--green)">'+fmt(a.new_installs_7d)+'</div><div class="mut">Installed and opened the app</div></div><div class="arrow">→</div>'+
     '<div class="step"><div class="n" style="color:var(--blue)">'+fmt(a.active["7d"])+'</div><div class="mut">Actually using it</div></div>';
+  var f=d.funnel||{};
+  el("journey").innerHTML=
+    '<div class="step"><div class="n">'+fmt(f.used_app)+'</div><div class="mut">Opened the app</div></div><div class="arrow">→</div>'+
+    '<div class="step"><div class="n" style="color:var(--amber)">'+fmt(f.looked_at_market)+'</div><div class="mut">Opened a market</div></div><div class="arrow">→</div>'+
+    '<div class="step"><div class="n" style="color:var(--green)">'+fmt(f.used_a_tool)+'</div><div class="mut">Used a tool</div></div><div class="arrow">→</div>'+
+    '<div class="step"><div class="n" style="color:var(--blue)">'+fmt(f.came_back)+'</div><div class="mut">Came back another day</div></div>';
+  function barTable(rows, label, num, names){
+    if(!rows || !rows.length) return '<tr><td class="empty">Nothing counted yet. Counting started with this update.</td></tr>';
+    var mx=1; rows.forEach(function(r){ mx=Math.max(mx,r[num]); });
+    return rows.map(function(r){ return '<tr><td>'+esc((names&&names[r[label]])||r[label])+'</td><td style="width:40%"><div class="bar" style="width:'+Math.round(100*r[num]/mx)+'%"></div></td><td class="r">'+fmt(r[num])+'</td></tr>'; }).join("");
+  }
+  el("markets").innerHTML=barTable(d.markets_30d,"market","opens");
+  el("tabs").innerHTML=barTable(d.tabs_30d,"tab","picks",{commodities:"Commodities",fx:"FX",indices:"Indices",stocks:"Stocks",crypto:"Crypto"});
   el("cc").innerHTML = d.countries.length ?
     '<tr><th>Country</th><th class="r">Phones with app</th><th class="r">Using (7 days)</th><th class="r">Website visits (30d)</th><th class="r">Play taps (30d)</th></tr>'+
     d.countries.map(function(r){ return '<tr><td>'+flag(r.cc)+' '+esc(r.country)+'</td><td class="r">'+fmt(r.installs)+'</td><td class="r">'+fmt(r.active_7d)+'</td><td class="r">'+fmt(r.views_30d)+'</td><td class="r">'+fmt(r.play_taps_30d)+'</td></tr>'; }).join("")
