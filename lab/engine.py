@@ -16,6 +16,8 @@ class Order:
     max_bars: int         # time-stop
     runner: bool = False  # VELDRIN-style: bank 50% at 1R + stop to entry,
                           # stop to 1R at 2R, rest out at 3R
+    exit_above_sma: int = 0  # >0: also exit at the close once it is back past
+                             # the n-bar SMA (Connors dip exit), checked after stop/target
 
 
 def run(bars, strategy, cost: float) -> list[dict]:
@@ -51,6 +53,11 @@ def run(bars, strategy, cost: float) -> list[dict]:
             if tgt is not None and ((d > 0 and b["h"] >= tgt) or (d < 0 and b["l"] <= tgt)):
                 exit_px, why = tgt, "target"
                 break
+            if o.exit_above_sma and j >= o.exit_above_sma:
+                m = sum(x["c"] for x in bars[j - o.exit_above_sma + 1:j + 1]) / o.exit_above_sma
+                if d * (b["c"] - m) > 0:
+                    exit_px, why = b["c"], "sma"
+                    break
             if j - i >= o.max_bars:
                 exit_px = b["c"]
                 break
