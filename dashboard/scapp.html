@@ -1468,6 +1468,9 @@ function HIT(e,k){
 (function(){
   var mk=-1;   // the market on screen now; re-renders of the same one don't count twice
   var fp=window.pick; if(typeof fp==="function") window.pick=function(k){ HIT("tab",k); return fp.apply(this,arguments); };
+  var fd=window.pickDir; if(typeof fd==="function") window.pickDir=function(d){ if(PDIR!==d) HIT("pick",d); return fd.apply(this,arguments); };
+  var ft=window.setTF; if(typeof ft==="function") window.setTF=function(t){ if(t!==TF) HIT("pick","tf-"+t); return ft.apply(this,arguments); };
+  var fa=window.pickAns; if(typeof fa==="function") window.pickAns=function(q){ try{ if(QANS[q]===undefined) HIT("pick","quiz-answer"); }catch(x){} return fa.apply(this,arguments); };
   var fh=window.showHome; if(typeof fh==="function") window.showHome=function(){ mk=-1; return fh.apply(this,arguments); };
   var fc=window.consult; if(typeof fc==="function") window.consult=function(i){
     try{ var o=(DATA.opportunities||[])[i]; if(o && i!==mk){ mk=i; HIT("market",o.name); } }catch(x){}

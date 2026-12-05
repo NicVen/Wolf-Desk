@@ -54,7 +54,7 @@ class AppStatsTest(unittest.TestCase):
         self.assertEqual(a["active"]["today"], 2)          # aaa + ccc
         self.assertEqual(a["probably_uninstalled"], 1)     # bbb, quiet 40 days
         self.assertEqual(a["opens_today"], 3)
-        self.assertEqual(s["tools_30d"], [{"tool": "risk-sizer", "uses": 1}])
+        self.assertEqual(s["tools_30d"], [{"tool": "risk-sizer", "uses": 1, "people": 1}])
         self.assertEqual(s["pages_7d"], [{"page": "margin-calculator", "views": 1, "play_taps": 1}])
         cc = {c["cc"]: c for c in s["countries"]}
         self.assertEqual(cc["NZ"]["installs"], 1)
@@ -72,10 +72,31 @@ class AppStatsTest(unittest.TestCase):
         r({"e": "tool", "k": "risk-sizer", "d": "phone-p1", "tz": tz, "app": 1}, DAY)
         r({"e": "open", "d": "phone-p1", "tz": tz, "app": 1}, DAY + datetime.timedelta(days=1))
         s = app_stats.stats(DAY + datetime.timedelta(days=1))
-        self.assertEqual(s["markets_30d"], [{"market": "gold", "opens": 2}, {"market": "eurusd", "opens": 1}])
+        self.assertEqual(s["markets_30d"], [{"market": "gold", "opens": 2, "people": 2},
+                                            {"market": "eurusd", "opens": 1, "people": 1}])
         self.assertEqual(s["tabs_30d"], [{"tab": "fx", "picks": 1}])
         self.assertEqual(s["funnel"], {"used_app": 3, "looked_at_market": 2, "used_a_tool": 1, "came_back": 1})
         self.assertNotIn("phone-p1", json.dumps(s))
+
+    def test_people_hours_picks_and_country_interest(self):
+        r = app_stats.record
+        nz, za = "Pacific/Auckland", "Africa/Johannesburg"
+        at = datetime.datetime(2026, 11, 14, 19, 0)            # 08:00 next day in NZ, 21:00 in ZA
+        for _ in range(3):
+            r({"e": "tool", "k": "quiz", "d": "phone-nz1", "tz": nz, "app": 1}, at)
+        r({"e": "tool", "k": "quiz", "d": "phone-za1", "tz": za, "app": 1}, at)
+        r({"e": "open", "d": "phone-nz1", "tz": nz, "app": 1}, at)
+        r({"e": "open", "d": "phone-za1", "tz": za, "app": 1}, at)
+        r({"e": "pick", "k": "long", "d": "phone-za1", "tz": za, "app": 1}, at)
+        r({"e": "market", "k": "Gold", "d": "phone-za1", "tz": za, "app": 1}, at)
+        s = app_stats.stats(at)
+        self.assertEqual(s["tools_30d"], [{"tool": "quiz", "uses": 4, "people": 2}])
+        self.assertEqual(s["hours_30d"][8], 1)
+        self.assertEqual(s["hours_30d"][21], 1)
+        self.assertEqual(s["picks_30d"], [{"pick": "long", "n": 1, "people": 1}])
+        ci = {c["cc"]: c for c in s["country_interest"]}
+        self.assertEqual(ci["ZA"]["markets"], [{"name": "gold", "n": 1}])
+        self.assertEqual(ci["NZ"]["tools"], [{"name": "quiz", "n": 3}])
 
     def test_ignores_junk(self):
         self.assertFalse(app_stats.record({"e": "hack", "k": "x"}))
