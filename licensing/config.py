@@ -146,7 +146,7 @@ PRODUCTS = {
     "SIG_VELDRIN": {"name": "VELDRIN FX Desk — signals",    "price_solo": 20, "price_vip": 20, "period_days": 30, "type": "signal", "channel": "@veldrinforex",    "vip": False},  # $20 add-on on VIP
     "SIG_M18":     {"name": "Markov 18-pair — signals",     "price_solo": 0,  "price_vip": 0,  "period_days": 30, "type": "signal", "free": True},  # FREE with the free subscription
     # --- TradingView bots + indicators (prices set next) ---
-    "TV_CLAUDEBOT": {"name": "Claude Trading Bot",    "price_solo": 0, "price_vip": 0, "period_days": 30, "type": "tradingview", "vip": False, "tbd": True},
+    "TV_CLAUDEBOT": {"name": "Claude Trading Bot",    "price_solo": 0, "price_vip": 0, "period_days": 30, "type": "tradingview", "vip": False, "tbd": True, "shelf": False},
     "TV_MARKOVBOT": {"name": "Markov Signal Bot",     "price_solo": 0, "price_vip": 0, "period_days": 30, "type": "tradingview", "vip": False, "tbd": True},
     "TV_EDGE13":    {"name": "STAALCALIBUR Edge V13", "price_solo": 0, "price_vip": 0, "period_days": 30, "type": "tradingview", "vip": False, "tbd": True},
     "TV_SCALP":     {"name": "Markov Scalper",        "price_solo": 0, "price_vip": 0, "period_days": 30, "type": "tradingview", "vip": False, "tbd": True},
@@ -175,8 +175,18 @@ PRODUCTS = {
 # Nothing but the App is for sale until it has a proven public record (Nic,
 # 4 Oct 2026). Locked products can't be bought or trialled; keys already issued
 # (Nic's own testing) keep working. To open one: remove it from LOCKED.
-LOCKED = {c for c in PRODUCTS if c != "APP"}
+# Indicators Nic has opened for rent on staalwag.com/store (Dec 2026). These
+# sell even while SALES_PAUSED is on (that switch keeps the App free; it does
+# not stop indicator rentals). Add a code here only once it has a real price.
+RENTABLE = set()
+LOCKED = {c for c in PRODUCTS if c not in ({"APP"} | RENTABLE)}
 LOCKED_NOTE = "In testing - not for sale until it passes its public track-record test."
+
+
+def sales_open(code):
+    """True if this product can be paid for right now."""
+    code = (code or "").upper()
+    return code in RENTABLE or not SALES_PAUSED
 
 
 def product(code):

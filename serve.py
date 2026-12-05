@@ -1178,6 +1178,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not data:
                 data = {"price": 25, "trial_days": 7, "crypto": True, "card": False}
             self._send(200, json.dumps(data)); return
+        if path == "/app/catalog":
+            # The indicator rental shelf on /store (licensing/config.py RENTABLE).
+            data, _err = _lic_get("/catalog")
+            self._send(200, json.dumps(data or {"items": []})); return
         if path == "/app/get":
             # Gated download: only a valid license (trial OR paid) gets the APK.
             key = q.get("key", [""])[0]; dev = q.get("dev", ["app"])[0]

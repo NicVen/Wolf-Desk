@@ -161,6 +161,44 @@ class MoneyPath(unittest.TestCase):
             self.assertEqual(status, 200, res)
         self.assertFalse(self.req("GET", "/pricing")[1]["paused"])
 
+    def test_rentable_indicator_sells_while_app_stays_free(self):
+        tv = dict(config.PRODUCTS["TV_EDGE13"], price_solo=19, tbd=False)
+        with mock.patch.object(config, "SALES_PAUSED", True), \
+                mock.patch.dict(config.PRODUCTS, {"TV_EDGE13": tv}), \
+                mock.patch.object(config, "RENTABLE", {"TV_EDGE13"}), \
+                mock.patch.object(config, "LOCKED", config.LOCKED - {"TV_EDGE13"}):
+            # the App stays free: no checkout
+            status, res = self.req("POST", "/checkout",
+                                   {"product": "APP", "contact": "x@example.com", "method": "crypto"})
+            self.assertEqual(res.get("error"), "sales_paused")
+            # a TradingView indicator needs the buyer's TradingView username
+            status, res = self.req("POST", "/checkout",
+                                   {"product": "TV_EDGE13", "contact": "tv@example.com", "method": "crypto"})
+            self.assertEqual(status, 400)
+            self.assertIn("TradingView username", res["error"])
+            status, res = self.req("POST", "/checkout",
+                                   {"product": "TV_EDGE13", "contact": "tv@example.com",
+                                    "method": "crypto", "tv_user": "trader_123"})
+            self.assertEqual(status, 200, res)
+            self.assertEqual(self.invoices[-1]["price"], 19)
+            key = res["license_key"]
+            self.assertEqual(store.get(key)["tv_user"], "trader_123")
+            self.crypto_ipn(key, "NP-TV1")
+            self.assertEqual(store.get(key)["status"], "active")
+            # locked products still can't be bought
+            status, res = self.req("POST", "/checkout",
+                                   {"product": "GOLD", "contact": "g@example.com", "method": "crypto"})
+            self.assertEqual(status, 400)
+            # the store shelf: open item bright with a price, the rest locked with none
+            shelf = {i["code"]: i for i in self.req("GET", "/catalog")[1]["items"]}
+            self.assertTrue(shelf["TV_EDGE13"]["open"])
+            self.assertEqual(shelf["TV_EDGE13"]["price"], 19)
+            self.assertFalse(shelf["GOLD"]["open"])
+            self.assertIsNone(shelf["GOLD"]["price"])
+            self.assertNotIn("APP", shelf)
+            self.assertIn("open soon", self.req("GET", "/buy?product=APP")[1])
+            self.assertIn("TradingView username", self.req("GET", "/buy?product=TV_EDGE13")[1])
+
     def test_free_mode_keeps_app_keys_alive(self):
         key = self.checkout("crypto", contact="free@example.com")
         self.crypto_ipn(key, "pay-free-1")

@@ -59,7 +59,8 @@ def _init(c):
                      ("trial", "INTEGER DEFAULT 0"),
                      ("attach_to", "TEXT"),
                      ("paid_since", "INTEGER"),
-                     ("tools_told", "INTEGER DEFAULT 0")):
+                     ("tools_told", "INTEGER DEFAULT 0"),
+                     ("tv_user", "TEXT")):
         try:
             c.execute("ALTER TABLE licenses ADD COLUMN %s %s" % (col, ddl))
         except sqlite3.OperationalError:

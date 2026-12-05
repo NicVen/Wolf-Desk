@@ -94,8 +94,8 @@ def price_for(code, contact):
     return p.get("price_solo", 0), None          # non-VIP solo price
 
 
-def start_checkout(product_code, contact, method="crypto", ref="", attach=""):
-    if config.SALES_PAUSED:
+def start_checkout(product_code, contact, method="crypto", ref="", attach="", tv_user=""):
+    if not config.sales_open(product_code):
         return None, "sales_paused"
     p = config.product(product_code)
     if not p:
@@ -103,6 +103,9 @@ def start_checkout(product_code, contact, method="crypto", ref="", attach=""):
     price, note = price_for(product_code, contact)
     if price <= 0:
         return None, note or "nothing to charge for this item"
+    tv_user = "".join(ch for ch in (tv_user or "") if ch.isalnum() or ch in "_.-")[:40]
+    if p.get("type") == "tradingview" and not tv_user:
+        return None, "Enter your TradingView username, so we can give you access."
     order = None
     if p.get("type") == "app_addon":
         # an add-on rides on the trader's existing App key: that key unlocks it
@@ -125,6 +128,8 @@ def start_checkout(product_code, contact, method="crypto", ref="", attach=""):
         key = new_license_key(product_code)
         order = key
         store.create(key, product_code.upper(), contact, order_id=key, status="pending")
+        if tv_user:
+            store.update(key, tv_user=tv_user)
     # attribute the referral if a valid code was passed (can't refer yourself —
     # not the same license and not the same contact)
     if ref:
@@ -169,6 +174,10 @@ def apply_payment(order_id, payment_id):
                       "Activation key: %s\nEnter this key in the product to unlock it."
                       % (lic["product"], when, lic["license_key"]))
     notify.admin("payment ok: %s -> active until %s" % (lic["license_key"], when))
+    if lic.get("tv_user"):
+        notify.admin("ACTION: give TradingView user '%s' access to %s until %s "
+                     "(TradingView > the script > Manage access)."
+                     % (lic["tv_user"], (p or {}).get("name", lic["product"]), when))
     _reward_referrer(lic)
 
 
@@ -721,6 +730,8 @@ class H(BaseHTTPRequestHandler):
             self._admin_page()
         elif u.path == "/pricing":
             self._pricing()
+        elif u.path == "/catalog":
+            self._catalog()
         elif u.path == "/buy":
             self._buy_page(one("product"))
         elif u.path == "/paypal_return":
@@ -958,7 +969,8 @@ class H(BaseHTTPRequestHandler):
         res, err = start_checkout(data.get("product", ""), data.get("contact", ""),
                                   method=(data.get("method") or "crypto"),
                                   ref=(data.get("ref") or ""),
-                                  attach=(data.get("attach") or ""))
+                                  attach=(data.get("attach") or ""),
+                                  tv_user=(data.get("tv_user") or ""))
         if err:
             return self._send(400, {"error": err})
         self._send(200, res)
@@ -987,6 +999,25 @@ class H(BaseHTTPRequestHandler):
             "paypal": paypal_on,
             "paused": config.SALES_PAUSED,
         })
+
+    def _catalog(self):
+        """Public: the rental shelf for staalwag.com/store. Open items carry a
+        price and a buy link; everything else is listed as locked, no price."""
+        shelf = {"tradingview": "TradingView", "ea": "MT5", "indicator_mt5": "MT5"}
+        items = []
+        for code, p in config.PRODUCTS.items():
+            group = shelf.get(p.get("type"))
+            if not group or p.get("shelf") is False:
+                continue
+            is_open = code in config.RENTABLE and config.sales_open(code)
+            items.append({"code": code, "name": p["name"], "group": group,
+                          "kind": "EA" if p.get("type") == "ea" else "Indicator",
+                          "open": is_open,
+                          "price": p.get("price_solo") if is_open else None,
+                          "period_days": p.get("period_days", 30),
+                          "buy_url": ("%s/buy?product=%s" % (config.PUBLIC_BASE_URL, code)) if is_open else ""})
+        items.sort(key=lambda i: (not i["open"], i["group"], i["kind"] != "Indicator", i["name"]))
+        self._send(200, {"items": items})
 
     def _trial(self):
         """Public: issue a free App trial key. One per contact; length from
@@ -1509,7 +1540,7 @@ class H(BaseHTTPRequestHandler):
         p = config.product(product_code)
         if not p:
             return self._send(404, "<h2>Unknown product.</h2>", "text/html")
-        if config.SALES_PAUSED:
+        if not config.sales_open(product_code) or product_code.upper() in config.LOCKED:
             return self._send(200, """<!doctype html><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>Coming soon</title>
 <div style="font-family:system-ui;max-width:460px;margin:40px auto;padding:0 20px;color:#1a2230">
@@ -1524,8 +1555,9 @@ color:#1a2230}h1{font-size:20px}input,button{font-size:16px;padding:10px;width:1
 box-sizing:border-box;margin:6px 0;border:1px solid #ccc;border-radius:8px}
 button{background:#111a2b;color:#fff;border:0;cursor:pointer}small{color:#667}</style>
 <h1>%(name)s</h1>
-<p><b>$%(price)d USD / %(days)d days</b> — pay with crypto, get your activation key by
+<p><b>$%(price)s USD / %(days)d days</b> — get your activation key by
 message the moment payment confirms.</p>
+%(tv_field)s
 <label>Your Telegram chat id or email (so we can send your key + renewal reminders)</label>
 <input id=contact placeholder="e.g. 123456789 or you@email.com">
 <details style="margin:2px 0 8px"><summary style="cursor:pointer;color:#26558c;font-size:13px">How do I get my Telegram chat id?</summary>
@@ -1537,6 +1569,7 @@ message the moment payment confirms.</p>
 <div id=refnote style="display:none;background:#eef4ff;border:1px solid #cfe0ff;border-radius:8px;padding:10px;font-size:13px;color:#26406b">Referred by a friend — subscribe below and they'll earn free time too.</div>
 <button onclick="go('crypto')">Pay with crypto</button>
 %(card_btn)s
+%(paypal_btn)s
 <small>Access renews automatically on payment; lapses are removed %(grace)dh
 after a reminder.</small>
 <script>
@@ -1544,11 +1577,17 @@ var REF = new URLSearchParams(location.search).get('ref') || '';
 if(REF){ document.getElementById('refnote').style.display='block'; }
 function go(method){
  fetch('/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({product:'%(code)s',method:method,ref:REF,contact:document.getElementById('contact').value})})
+  body:JSON.stringify({product:'%(code)s',method:method,ref:REF,contact:document.getElementById('contact').value,
+   tv_user:(document.getElementById('tvuser')||{}).value||''})})
  .then(r=>r.json()).then(d=>{if(d.invoice_url)location=d.invoice_url;else alert(d.error||'error')})
  .catch(e=>alert(e));
 }
-</script>""" % {"name": p["name"], "price": p.get("price_solo", 0), "days": p["period_days"],
+</script>""" % {"name": p["name"], "price": ("%g" % p.get("price_solo", 0)), "days": p["period_days"],
+               "tv_field": ('<label>Your TradingView username (we add it to the indicator)</label>'
+                            '<input id=tvuser placeholder="e.g. trader123">'
+                            if p.get("type") == "tradingview" else ""),
+               "paypal_btn": ('<button onclick="go(\'paypal\')" style="background:#0070ba">Pay with PayPal</button>'
+                              if config.paypal_enabled() else ""),
                "code": product_code.upper(), "grace": config.GRACE_HOURS,
                "card_btn": ('<button onclick="go(\'card\')">Pay with card</button>'
                             if config.card_enabled() else ""),

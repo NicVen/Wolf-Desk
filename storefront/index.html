@@ -171,6 +171,18 @@
   .payrow .btn{flex:1;min-width:130px}
   .hidden{display:none!important}
 
+  /* indicator rental shelf */
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+  .rent{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid #2f5c8f;border-radius:16px;padding:18px;
+    box-shadow:0 0 0 1px #2f5c8f,0 16px 40px rgba(0,40,90,.25);display:flex;flex-direction:column;gap:6px}
+  .rent .tag{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent2)}
+  .rent h3{margin:0;font-size:17px}
+  .rent .amt{font-size:26px;font-weight:900}
+  .rent .amt small{font-size:13px;color:var(--mut);font-weight:600}
+  .rent .btn{margin-top:auto}
+  .rent.locked{opacity:.28;filter:grayscale(1);border-color:var(--line);box-shadow:none;pointer-events:none}
+  .rent.locked .tag{color:var(--mut)}
+  .rent.locked .soon{color:var(--mut);font-size:13px;font-weight:700}
   /* faq */
   details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 18px;margin:10px 0}
   details summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}
@@ -333,6 +345,15 @@
     </div>
   </div></section>
 
+  <!-- INDICATOR RENTALS (shelf comes from licensing/config.py RENTABLE) -->
+  <section id="indicators" class="hidden"><div class="wrap">
+    <div class="eyebrow">Indicators</div>
+    <h2>Rent our chart tools.</h2>
+    <p class="lead">TradingView and MT5 tools you can rent month to month. Bright ones are open now. Faded ones are still in testing and open only once they've proven themselves.</p>
+    <div class="shelf" id="shelf"></div>
+    <div class="fineprint" style="text-align:left;margin-top:14px">Chart tools for your own analysis, not financial advice. Rental, cancel anytime. By renting you agree to our <a href="/terms">Terms</a>.</div>
+  </div></section>
+
   <!-- FAQ -->
   <section style="background:var(--bg2);border-top:1px solid var(--line)"><div class="wrap">
     <div class="eyebrow">Questions</div>
@@ -440,6 +461,20 @@
     if(d.paypal){ var pp=document.getElementById('buyPaypal'); if(pp) pp.classList.remove('hidden'); }
     // sales switched off on the server: no buy buttons, just "open soon"
     if(d.paused) freeMode();
+  }).catch(()=>{});
+  // Indicator rental shelf: open items bright with a Rent button, the rest faded + locked.
+  fetch('/app/catalog').then(r=>r.json()).then(d=>{
+    var items=(d&&d.items)||[]; if(!items.some(function(i){return i.open;})) return;   // nothing open yet: no shelf
+    var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+    document.getElementById('shelf').innerHTML=items.map(function(i){
+      var tag=esc(i.group+' · '+i.kind);
+      if(i.open) return '<div class="rent"><div class="tag">'+tag+'</div><h3>'+esc(i.name)+'</h3>'+
+        '<div class="amt">$'+esc(i.price)+' <small>/ '+esc(i.period_days)+' days</small></div>'+
+        '<a class="btn green" href="'+esc(i.buy_url)+'">Rent now</a></div>';
+      return '<div class="rent locked" aria-disabled="true"><div class="tag">'+tag+'</div><h3>'+esc(i.name)+'</h3>'+
+        '<div class="soon">🔒 In testing</div></div>';
+    }).join('');
+    document.getElementById('indicators').classList.remove('hidden');
   }).catch(()=>{});
   // Sales switched off on the server: the whole page becomes "free for a
   // limited time". No prices, no buy buttons, nothing that asks for money.
