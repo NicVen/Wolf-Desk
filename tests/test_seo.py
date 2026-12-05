@@ -72,6 +72,29 @@ class SeoTest(unittest.TestCase):
             code, _, _ = self.get(loc[len("https://staalwag.com"):])
             self.assertEqual(code, 200, loc)
 
+    def test_indexnow_key_file(self):
+        import indexnow
+        code, _, body = self.get("/%s.txt" % indexnow.KEY)
+        self.assertEqual(code, 200)
+        self.assertEqual(body.strip(), indexnow.KEY)
+
+    def test_indexnow_pings_only_when_pages_change(self):
+        import tempfile
+        import indexnow
+        sent = []
+        real_submit, real_state = indexnow.submit, indexnow.STATE
+        indexnow.submit = lambda paths: sent.append(list(paths)) or 202
+        indexnow.STATE = os.path.join(tempfile.mkdtemp(), "sent.txt")
+        try:
+            paths = ["/", "/store"]
+            self.assertEqual(indexnow.ping_if_changed(paths), 202)
+            self.assertIsNone(indexnow.ping_if_changed(paths))
+            paths.append("/new-page")
+            self.assertEqual(indexnow.ping_if_changed(paths), 202)
+            self.assertEqual(len(sent), 2)
+        finally:
+            indexnow.submit, indexnow.STATE = real_submit, real_state
+
     def test_www_redirects_to_apex(self):
         code, hdrs, _ = self.get("/store?ref=x", "www.staalwag.com")
         self.assertEqual(code, 301)

@@ -26,3 +26,6 @@ deploy/wolf-desk.env
 # Runtime state, never a source file; a committed copy would clobber the
 # live record on the next deploy.
 data/proof.json
+
+# IndexNow: hash of the last page list sent to Bing (runtime state)
+data/indexnow_sent.txt

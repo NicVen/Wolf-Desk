@@ -42,3 +42,43 @@ if __name__ == "__main__":
                403: "key not valid (is /%s.txt served?)" % KEY, 422: "URLs don't match the host", 429: "too many requests"}
     print("IndexNow: %d URLs -> HTTP %s %s" % (len(paths), code, meaning.get(code, "")))
     sys.exit(0 if code in (200, 202) else 1)
+
+
+# ---- Automatic ping after each deploy ---------------------------------------
+# serve.py starts run_once_later() in a background thread. It sends the page
+# list once, and only when it changed since the last accepted ping, so a new
+# calculator page reaches Bing on the next deploy with no one running anything.
+import hashlib, time  # noqa: E402
+
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "indexnow_sent.txt")
+
+
+def _digest(paths):
+    return hashlib.sha256("\n".join(sorted(paths)).encode()).hexdigest()
+
+
+def ping_if_changed(paths):
+    """Submit only if the page list differs from the last accepted ping."""
+    d = _digest(paths)
+    try:
+        if open(STATE).read().strip() == d:
+            return None
+    except OSError:
+        pass
+    code = submit(paths)
+    if code in (200, 202):
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w") as f:
+            f.write(d)
+    return code
+
+
+def run_once_later(paths, delay=90):
+    """Thread entry. Linux server only (a Windows test copy must not ping)."""
+    if not sys.platform.startswith("linux") or os.environ.get("INDEXNOW", "1") == "0":
+        return
+    time.sleep(delay)
+    try:
+        print("IndexNow:", ping_if_changed(list(paths)))
+    except Exception as e:  # noqa: BLE001
+        print("IndexNow: skipped:", e)

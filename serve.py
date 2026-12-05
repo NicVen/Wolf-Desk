@@ -1282,6 +1282,8 @@ if __name__ == "__main__":
     # Watchdog: restarts dead threads, alerts ADMIN_IDS, feeds /health.
     threading.Thread(target=watchdog.main, daemon=True).start()
     threading.Thread(target=play_sync.loop, daemon=True).start()   # Google Play stats, every 6h
+    import indexnow   # tell Bing & co. about new pages, once per deploy
+    threading.Thread(target=indexnow.run_once_later, args=(SITEMAP_PATHS,), daemon=True).start()
     class Server(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
         daemon_threads = True
