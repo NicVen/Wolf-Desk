@@ -8,7 +8,8 @@
 #   4. health-check both services; if either is down, roll back to the
 #      previous commit, restart, and Telegram the owner
 #   (step 3 also runs tests/ — checkout, payment, activation — before restarting)
-# Every run also checks staalwag.com answers through Caddy and repairs it (site_guard).
+# Every run also checks staalwag.com answers through Caddy and repairs it (site_guard),
+# then runs deploy/uptime.sh (down / back-up alerts for every public address).
 # A commit that was rolled back is remembered and never retried, so a bad merge
 # can't loop. Merging a fix on top ships normally.
 set -u
@@ -89,6 +90,8 @@ site_guard() {
     fi
 }
 site_guard
+# Uptime watch: Telegram once when a public address goes down, once when it's back.
+bash "$REPO/deploy/uptime.sh" || true
 
 BRANCH=$(git_app rev-parse --abbrev-ref HEAD) || { log "not a git checkout"; exit 1; }
 git_app fetch -q origin "$BRANCH" || { log "fetch failed (network?)"; exit 0; }
