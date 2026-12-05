@@ -1032,7 +1032,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(200, _read(os.path.join("dashboard", "nas100-lot-size-calculator.html"),
                                   b"<h2>Coming soon.</h2>"),
                        "text/html; charset=utf-8"); return
-        if path.rstrip("/.") in ("/widget"):
+        if path.rstrip("/.") == "/widget":
             self._send(200, _read(os.path.join("dashboard", "widget.html"),
                                   b"<h2>Coming soon.</h2>"),
                        "text/html; charset=utf-8"); return

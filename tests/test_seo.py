@@ -54,6 +54,15 @@ class SeoTest(unittest.TestCase):
         self.assertNotIn("Disallow: /store", body)
         self.assertNotIn("Disallow: /proof", body)
 
+    def test_widget_only_on_its_own_path(self):
+        # A string instead of a tuple once made "/" (and "/w", "/wid"...) serve
+        # the calculator widget, so the WOLF desk home showed a lot size calculator.
+        _, _, widget = self.get("/widget")
+        for host in ("wolf.staalwag.com", "staalwag.com"):
+            for path in ("/", "/w", "/wid"):
+                _, _, body = self.get(path, host)
+                self.assertNotEqual(body, widget, host + path)
+
     def test_robots_blocks_duplicate_hosts(self):
         for host in ("app.staalwag.com", "wolf.staalwag.com", "178.104.88.38.sslip.io",
                      "wolf-desk-production.up.railway.app"):
