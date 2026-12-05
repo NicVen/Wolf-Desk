@@ -92,6 +92,20 @@ td.r,th.r{text-align:right}
     </div>
   </div>
 
+  <div class="grid2" style="margin-top:10px">
+    <div>
+      <h3 class="mut" style="margin:6px 0">What people choose inside a market (30 days)</h3>
+      <div class="card"><table id="picks"></table></div>
+    </div>
+    <div>
+      <h3 class="mut" style="margin:6px 0">What time people open the app (their own clock, 30 days)</h3>
+      <div class="card"><svg id="chartHours" width="100%" height="120"></svg></div>
+    </div>
+  </div>
+
+  <h2>What each country looks at (30 days)</h2>
+  <div class="card"><table id="ccInterest"></table></div>
+
   <div class="note">
     <b>Google Play numbers</b> come straight from Google's daily reports (synced every 6 hours). <b>Inside the app</b> counts what happens in the app and on staalwag.com. "Phones with the app" means phones that opened the installed app at least once since counting started.
     "Probably uninstalled" means installed phones not opened for 30 days or more.<br><br>
@@ -145,12 +159,24 @@ function render(d){
     '<div class="step"><div class="n" style="color:var(--amber)">'+fmt(f.looked_at_market)+'</div><div class="mut">Opened a market</div></div><div class="arrow">→</div>'+
     '<div class="step"><div class="n" style="color:var(--green)">'+fmt(f.used_a_tool)+'</div><div class="mut">Used a tool</div></div><div class="arrow">→</div>'+
     '<div class="step"><div class="n" style="color:var(--blue)">'+fmt(f.came_back)+'</div><div class="mut">Came back another day</div></div>';
-  function barTable(rows, label, num, names){
+  function barTable(rows, label, num, names, ppl){
     if(!rows || !rows.length) return '<tr><td class="empty">Nothing counted yet. Counting started with this update.</td></tr>';
     var mx=1; rows.forEach(function(r){ mx=Math.max(mx,r[num]); });
-    return rows.map(function(r){ return '<tr><td>'+esc((names&&names[r[label]])||r[label])+'</td><td style="width:40%"><div class="bar" style="width:'+Math.round(100*r[num]/mx)+'%"></div></td><td class="r">'+fmt(r[num])+'</td></tr>'; }).join("");
+    return (ppl ? '<tr><th></th><th></th><th class="r">Times</th><th class="r">People</th></tr>' : '')+
+      rows.map(function(r){ return '<tr><td>'+esc((names&&names[r[label]])||r[label])+'</td><td style="width:35%"><div class="bar" style="width:'+Math.round(100*r[num]/mx)+'%"></div></td><td class="r">'+fmt(r[num])+'</td>'+
+        (ppl ? '<td class="r">'+fmt(r[ppl])+'</td>' : '')+'</tr>'; }).join("");
   }
-  el("markets").innerHTML=barTable(d.markets_30d,"market","opens");
+  el("markets").innerHTML=barTable(d.markets_30d,"market","opens",null,"people");
+  el("picks").innerHTML=barTable(d.picks_30d,"pick","n",{"long":"Looked at the long side","short":"Looked at the short side",
+    "tf-1h":"Switched to 1-hour view","tf-daily":"Switched to daily view","quiz-answer":"Answered a quiz question"},"people");
+  var hrs=(d.hours_30d||[]).map(function(n,h){ return {day:(h<10?"0":"")+h+":00", n:n}; });
+  if(hrs.length) bars(el("chartHours"), hrs, [["n","#f5b041","app opens"]], true);
+  var ci=d.country_interest||[];
+  function top(l,names){ return l.length ? l.map(function(x){ return esc((names&&names[x.name])||x.name)+' <span class="mut">'+fmt(x.n)+'</span>'; }).join(", ") : '<span class="mut">–</span>'; }
+  el("ccInterest").innerHTML = ci.length ?
+    '<tr><th>Country</th><th>Top markets</th><th>Top tools</th><th>Top tabs</th></tr>'+
+    ci.map(function(r){ return '<tr><td>'+flag(r.cc)+' '+esc(r.country)+'</td><td style="white-space:normal">'+top(r.markets)+'</td><td style="white-space:normal">'+top(r.tools,NAMES)+'</td><td style="white-space:normal">'+top(r.tabs)+'</td></tr>'; }).join("")
+    : '<tr><td class="empty">Nothing counted yet.</td></tr>';
   el("tabs").innerHTML=barTable(d.tabs_30d,"tab","picks",{commodities:"Commodities",fx:"FX",indices:"Indices",stocks:"Stocks",crypto:"Crypto"});
   el("cc").innerHTML = d.countries.length ?
     '<tr><th>Country</th><th class="r">Phones with app</th><th class="r">Using (7 days)</th><th class="r">Website visits (30d)</th><th class="r">Play taps (30d)</th></tr>'+
@@ -158,7 +184,8 @@ function render(d){
     : '<tr><td class="empty">No visits counted yet.</td></tr>';
   var tmax=1; d.tools_30d.forEach(function(t){ tmax=Math.max(tmax,t.uses); });
   el("tools").innerHTML = d.tools_30d.length ?
-    d.tools_30d.map(function(t){ return '<tr><td>'+esc(NAMES[t.tool]||t.tool)+'</td><td style="width:40%"><div class="bar" style="width:'+Math.round(100*t.uses/tmax)+'%"></div></td><td class="r">'+fmt(t.uses)+'</td></tr>'; }).join("")
+    '<tr><th>Tool</th><th></th><th class="r">Opens</th><th class="r">People</th></tr>'+
+    d.tools_30d.map(function(t){ return '<tr><td>'+esc(NAMES[t.tool]||t.tool)+'</td><td style="width:35%"><div class="bar" style="width:'+Math.round(100*t.uses/tmax)+'%"></div></td><td class="r">'+fmt(t.uses)+'</td><td class="r">'+(t.people==null?"–":fmt(t.people))+'</td></tr>'; }).join("")
     : '<tr><td class="empty">Nothing used yet.</td></tr>';
   el("pages").innerHTML = d.pages_7d.length ?
     '<tr><th>Page</th><th class="r">Visits</th><th class="r">Play taps</th></tr>'+

@@ -15,6 +15,8 @@ Events (POST /hit, JSON):  {"e": kind, "k": key, "tz": "...", "d": install id, "
   tool  - a tool inside the app was opened            (k = tool name)
   market - a market's read was opened in the app      (k = market name, e.g. gold)
   tab   - an asset-class tab was picked in the app    (k = commodities / fx / ...)
+  pick  - a view choice in a market read              (k = long / short / tf-1h / tf-daily)
+  (each app open also counts the phone's LOCAL hour, from its time zone, as kind "hour")
 
 Deterministic, free, no third-party service. Nothing here can stop the app or
 site working: callers wrap it in try/except.
@@ -27,11 +29,15 @@ import re
 import secrets
 import sqlite3
 import threading
+try:
+    import zoneinfo
+except ImportError:          # very old Python: hours just aren't counted
+    zoneinfo = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("APP_STATS_DB", os.path.join(HERE, "data", "app_stats.db"))
-KINDS = ("view", "play", "open", "tool", "market", "tab")
-APP_KINDS = ("open", "tool", "market", "tab")   # happen inside the app (count the device)
+KINDS = ("view", "play", "open", "tool", "market", "tab", "pick")
+APP_KINDS = ("open", "tool", "market", "tab", "pick")   # happen inside the app (count the device)
 QUIET_DAYS = 30          # an installed phone not seen for 30 days = probably uninstalled
 KEEP_DAYS = 400          # daily rows older than this are pruned
 _LOCK = threading.Lock()
@@ -51,6 +57,17 @@ def clean_key(k):
     return _KEY_RE.sub("", str(k or "").lower())[:40] or "unknown"
 
 
+def local_hour(tz, now=None):
+    """'h07' = 7 in the morning on the phone's own clock; None if the zone is unknown."""
+    if not zoneinfo or str(tz or "") not in TZ_COUNTRY:
+        return None
+    try:
+        t = (now or datetime.datetime.utcnow()).replace(tzinfo=datetime.timezone.utc)
+        return "h%02d" % t.astimezone(zoneinfo.ZoneInfo(tz)).hour
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def today(now=None):
     return (now or datetime.datetime.utcnow()).strftime("%Y-%m-%d")
 
@@ -66,6 +83,7 @@ def _conn():
         CREATE TABLE IF NOT EXISTS active(day TEXT, id TEXT, PRIMARY KEY(day, id));
         CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
         CREATE TABLE IF NOT EXISTS did(id TEXT, kind TEXT, PRIMARY KEY(id, kind));
+        CREATE TABLE IF NOT EXISTS seen(day TEXT, kind TEXT, key TEXT, id TEXT, PRIMARY KEY(day, kind, key, id));
     """)
     return c
 
@@ -101,6 +119,10 @@ def record(event, now=None):
         try:
             c.execute("INSERT INTO daily(day, kind, key, cc, n) VALUES(?,?,?,?,1) "
                       "ON CONFLICT(day, kind, key, cc) DO UPDATE SET n=n+1", (day, kind, key, cc))
+            hr = local_hour(event.get("tz"), now) if kind == "open" else None
+            if hr:
+                c.execute("INSERT INTO daily(day, kind, key, cc, n) VALUES(?,'hour',?,?,1) "
+                          "ON CONFLICT(day, kind, key, cc) DO UPDATE SET n=n+1", (day, hr, cc))
             if kind in APP_KINDS:
                 did = _dev_id(c, event.get("d"))
                 if did:
@@ -112,6 +134,9 @@ def record(event, now=None):
                               (did, day, day, cc, app, 1 if kind == "open" else 0))
                     c.execute("INSERT OR IGNORE INTO active(day, id) VALUES(?, ?)", (day, did))
                     c.execute("INSERT OR IGNORE INTO did(id, kind) VALUES(?, ?)", (did, kind))
+                    if kind != "open":    # lets /stats say "5 opens by 2 people"
+                        c.execute("INSERT OR IGNORE INTO seen(day, kind, key, id) VALUES(?,?,?,?)",
+                                  (day, kind, key, did))
             c.commit()
         finally:
             c.close()
@@ -130,6 +155,7 @@ def prune(now=None):
         try:
             c.execute("DELETE FROM daily WHERE day<?", (cut,))
             c.execute("DELETE FROM active WHERE day<?", (cut,))
+            c.execute("DELETE FROM seen WHERE day<?", (cut,))
             c.commit()
         finally:
             c.close()
@@ -176,14 +202,35 @@ def stats(now=None):
             def total(kind, since):
                 return one("SELECT SUM(n) FROM daily WHERE kind=? AND day>=?", kind, since)
 
-            tools = [{"tool": k, "uses": n} for k, n in by("tool", "key", d30[0])]
+            def people(kind):
+                return dict(c.execute("SELECT key, COUNT(DISTINCT id) FROM seen WHERE kind=? AND day>=? "
+                                      "GROUP BY key", (kind, d30[0])).fetchall())
+            tp = people("tool")
+            tools = [{"tool": k, "uses": n, "people": tp.get(k, 0)} for k, n in by("tool", "key", d30[0])]
             views_7 = dict(by("view", "key", d7[0]))
             play_7 = dict(by("play", "key", d7[0]))
             pages = sorted(set(views_7) | set(play_7), key=lambda k: -views_7.get(k, 0))
             page_rows = [{"page": k, "views": views_7.get(k, 0), "play_taps": play_7.get(k, 0)} for k in pages]
 
-            markets = [{"market": k, "opens": n} for k, n in by("market", "key", d30[0])]
+            mp = people("market")
+            markets = [{"market": k, "opens": n, "people": mp.get(k, 0)} for k, n in by("market", "key", d30[0])]
             tabs = [{"tab": k, "picks": n} for k, n in by("tab", "key", d30[0])]
+            pp = people("pick")
+            picks = [{"pick": k, "n": n, "people": pp.get(k, 0)} for k, n in by("pick", "key", d30[0])]
+            hours_m = dict(by("hour", "key", d30[0]))
+            hours = [hours_m.get("h%02d" % h, 0) for h in range(24)]
+            # What each country looks at (top 3 markets, top tool), 30 days.
+            per_cc = {}
+            for kind in ("market", "tool", "tab"):
+                for cc_, k, n in c.execute("SELECT cc, key, SUM(n) FROM daily WHERE kind=? AND day>=? "
+                                           "GROUP BY cc, key ORDER BY SUM(n) DESC", (kind, d30[0])):
+                    r_ = per_cc.setdefault(cc_, {"cc": cc_, "country": _name(cc_), "markets": [], "tools": [],
+                                                 "tabs": [], "total": 0})
+                    lst = r_[kind + "s"]
+                    if len(lst) < 3:
+                        lst.append({"name": k, "n": n})
+                    r_["total"] += n
+            country_interest = sorted(per_cc.values(), key=lambda r_: -r_["total"])
             # How far people get: every phone/browser that used the app, then each step.
             fdev = lambda kind: one("SELECT COUNT(*) FROM did WHERE kind=?", kind)
             funnel = {"used_app": one("SELECT COUNT(*) FROM devices"),
@@ -213,6 +260,7 @@ def stats(now=None):
                          "play_taps_7d": total("play", d7[0]), "play_taps_30d": total("play", d30[0])},
                 "chart": chart, "tools_30d": tools, "pages_7d": page_rows, "countries": countries,
                 "markets_30d": markets, "tabs_30d": tabs, "funnel": funnel,
+                "picks_30d": picks, "hours_30d": hours, "country_interest": country_interest,
             }
         finally:
             c.close()
