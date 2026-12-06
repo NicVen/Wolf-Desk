@@ -40,12 +40,38 @@ jobs:
           else
             echo "No upload key secret: building unsigned."
           fi
+      - name: Check the upload key
+        # Only the keystore file and its password are really needed: the alias
+        # is read from the keystore, and the key password falls back to the
+        # keystore password (PWABuilder keys use the same one). Prints no secrets.
+        if: env.STAALCALIBUR_KEYSTORE != ''
+        env:
+          KS_PW: ${{ secrets.STAALCALIBUR_KEYSTORE_PASSWORD }}
+          KEY_PW: ${{ secrets.STAALCALIBUR_KEY_PASSWORD }}
+        run: |
+          KS_PW=$(printf '%s' "$KS_PW" | tr -d '\r\n')
+          KEY_PW=$(printf '%s' "$KEY_PW" | tr -d '\r\n')
+          if ! keytool -list -keystore "$STAALCALIBUR_KEYSTORE" -storepass "$KS_PW" > "$RUNNER_TEMP/ks.txt" 2>&1; then
+            echo "::error::The keystore password (STAALCALIBUR_KEYSTORE_PASSWORD) does not open the keystore, or the keystore secret is damaged."
+            exit 1
+          fi
+          echo "Keystore password OK."
+          ALIAS=$(grep -m1 PrivateKeyEntry "$RUNNER_TEMP/ks.txt" | cut -d, -f1)
+          echo "::add-mask::$KS_PW"
+          [ -n "$KEY_PW" ] && echo "::add-mask::$KEY_PW"
+          # Prefer the key password if it works, else use the keystore password.
+          USE_PW="$KS_PW"
+          if [ -n "$KEY_PW" ] && keytool -exportcert -keystore "$STAALCALIBUR_KEYSTORE" -storepass "$KS_PW" -alias "$ALIAS" -keypass "$KEY_PW" > /dev/null 2>&1 && [ "$KEY_PW" != "$KS_PW" ]; then
+            USE_PW="$KEY_PW"
+          fi
+          {
+            echo "STAALCALIBUR_KEYSTORE_PASSWORD=$KS_PW"
+            echo "STAALCALIBUR_KEY_ALIAS=$ALIAS"
+            echo "STAALCALIBUR_KEY_PASSWORD=$USE_PW"
+          } >> "$GITHUB_ENV"
+          echo "Key found in the keystore."
       - name: Build bundle
         working-directory: android
-        env:
-          STAALCALIBUR_KEYSTORE_PASSWORD: ${{ secrets.STAALCALIBUR_KEYSTORE_PASSWORD }}
-          STAALCALIBUR_KEY_ALIAS: ${{ secrets.STAALCALIBUR_KEY_ALIAS }}
-          STAALCALIBUR_KEY_PASSWORD: ${{ secrets.STAALCALIBUR_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleDebug
