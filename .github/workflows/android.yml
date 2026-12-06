@@ -52,6 +52,8 @@ jobs:
           KS_PW=$(printf '%s' "$KS_PW" | tr -d '\r\n')
           KEY_PW=$(printf '%s' "$KEY_PW" | tr -d '\r\n')
           if ! keytool -list -keystore "$STAALCALIBUR_KEYSTORE" -storepass "$KS_PW" > "$RUNNER_TEMP/ks.txt" 2>&1; then
+            echo "Keystore file fingerprint (md5): $(md5sum < "$STAALCALIBUR_KEYSTORE" | cut -c1-8)"
+            grep -i "error" "$RUNNER_TEMP/ks.txt" | head -3
             echo "::error::The keystore password (STAALCALIBUR_KEYSTORE_PASSWORD) does not open the keystore, or the keystore secret is damaged."
             exit 1
           fi
