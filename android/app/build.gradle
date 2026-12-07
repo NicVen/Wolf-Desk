@@ -17,8 +17,8 @@ android {
         targetSdk 36
         // Must be higher than every build already on Play; add 1 per release
         // (the first Play build was 1).
-        versionCode 3
-        versionName "2.12.1"
+        versionCode 4
+        versionName "2.12.2"
 
         resValue "string", "app_name", "STAALCALIBUR"
         resValue "string", "launch_url", appUrl

@@ -306,7 +306,8 @@ def _age(lic):
     """How long this key has been a paying one: the app reveals its tools over
     the first days after purchase. A trial key reports trial=True."""
     return {"trial": bool(lic.get("trial")), "since": lic.get("paid_since") or lic.get("created"),
-            "for_sale": [c for c in TOOL_REVEAL if c not in config.LOCKED]}
+            "for_sale": [c for c in TOOL_REVEAL if c not in config.LOCKED],
+            "free_period": bool(config.SALES_PAUSED)}
 
 
 # The app shows its tools step by step after purchase (app_tools.py in the
