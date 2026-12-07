@@ -1,10 +1,10 @@
 {
-  "version": "2.11.3",
-  "date": "2026-10-06",
-  "title": "Plan my trade",
-  "type": "feature",
+  "version": "2.12.2",
+  "date": "2026-12-06",
+  "title": "Get Started fixed",
+  "type": "bug",
   "notes": [
-    "Each market now shows its trend (up, down or mixed) and trend strength.",
-    "Plan my trade: tap Long or Short and the app works out your entry, stop and target."
+    "Android: the Get Started button now opens the app straight away.",
+    "The version number in the app now matches the Play Store."
   ]
 }
