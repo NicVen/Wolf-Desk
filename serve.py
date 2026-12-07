@@ -399,6 +399,19 @@ _APP_LIC_CACHE = {}
 _APP_INFO_CACHE = {}
 
 
+def app_plan(info):
+    """What the app's plan line says: free for now (sales paused), a trial
+    with its days left, or nothing for a paid key."""
+    if not info or not info.get("valid"):
+        return None
+    if info.get("free_period"):
+        return {"kind": "free"}
+    if info.get("trial"):
+        left = (info.get("expires_at") or 0) - (info.get("server_time") or time.time())
+        return {"kind": "trial", "days_left": max(0, int(-(-left // 86400)))}
+    return None
+
+
 def _app_key_info(key, dev):
     """The App key's /verify answer (valid, trial, since), cached 5 min."""
     if not key:
@@ -1105,7 +1118,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             info = _app_key_info(key, dev)
             self._send(200, json.dumps({"hours": hours, "guardian": guard, "tiles": app_tools.tiles(
                 info.get("valid"), info.get("trial"), info.get("since"), hours, guard, time.time(),
-                info.get("for_sale") or ())})); return
+                info.get("for_sale") or ()), "plan": app_plan(info)})); return
         if path == "/appguard/live":
             key = q.get("key", [""])[0].strip(); dev = q.get("dev", ["app"])[0]
             if not _app_license_ok(key, dev, "GUARDIAN"):

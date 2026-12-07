@@ -168,6 +168,7 @@
   .idea.built .tx{color:var(--chrome)}
   .nextup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--chrome);margin:8px 0}
   /* toolkit tiles + risk sizer */
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 10px;font-size:14px;text-align:center}
   .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
   .tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer}
   .tool:active{background:var(--card2)}
@@ -1025,8 +1026,21 @@ function sizeLots(equity, pct, code, stop, price, perPoint){
 }
 var ACCESS={hours:false,guardian:false,tiles:null};
 try{ var _ac=JSON.parse(localStorage.getItem("sc_tiles")||"null"); if(_ac) ACCESS.tiles=_ac; }catch(e){}
+// "Free trial · 5 days left" / "Free for a limited time" (from /appaccess)
+var PLAN=null;
+try{ PLAN=JSON.parse(localStorage.getItem("sc_plan")||"null"); }catch(e){}
+function planInner(){
+  if(!PLAN) return "";
+  if(PLAN.kind==="free") return '🎁 <b>Free for a limited time</b> · enjoy full access';
+  if(PLAN.kind==="trial"){
+    var n=+PLAN.days_left||0;
+    return '⏳ <b>Free trial</b> · '+(n<=0?"ends today":(n+" day"+(n===1?"":"s")+" left"));
+  }
+  return "";
+}
 function toolsRow(){
-  return '<div class="tools" id="tools"'+(toolsInner()?'':' style="display:none"')+'>'+toolsInner()+'</div>';
+  return '<div class="plan" id="plan"'+(planInner()?'':' style="display:none"')+'>'+planInner()+'</div>'+
+    '<div class="tools" id="tools"'+(toolsInner()?'':' style="display:none"')+'>'+toolsInner()+'</div>';
 }
 // tiles the server says this key sees (app_tools.py): revealed over the days
 // after purchase, none on a free trial. Nothing here sells or links to a sale.
@@ -1048,6 +1062,9 @@ function loadAccess(){
       ACCESS={hours:!!(d&&d.hours),guardian:!!(d&&d.guardian),tiles:(d&&d.tiles)||null};
       try{ localStorage.setItem("sc_tiles",JSON.stringify(ACCESS.tiles)); }catch(e){}
       var t=el("tools"); if(t){ t.innerHTML=toolsInner(); t.style.display=toolsInner()?"":"none"; }
+      PLAN=(d&&d.plan)||null;
+      try{ localStorage.setItem("sc_plan",JSON.stringify(PLAN)); }catch(e){}
+      var p=el("plan"); if(p){ p.innerHTML=planInner(); p.style.display=planInner()?"":"none"; }
     }).catch(function(){});
 }
 
