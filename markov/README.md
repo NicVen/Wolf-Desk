@@ -1,5 +1,15 @@
 # Markov 18-pair signal bot
 
+**RETIRED 2026-12-05.** The forward paper test failed: 241 real calls
+(4 Oct - 5 Dec 2026) scored PF 0.90 before costs, average win 0.35R vs average
+loss 0.33R, 46% wins. That is a coin flip, not an edge. Markets that won in the
+first half only broke even in the second, so dropping the losing markets would
+be curve-fitting. The bot now opens no new calls (open calls still close and
+post their result); `/signals.json` keeps the whole record. 23 earlier calls
+were opened on weekends and "closed" at entry; the bot now refuses calls when
+the newest bar is older than 2h. To restart: `MARKOV_RETIRED=false` in
+`/etc/markov-bot.env`.
+
 Old copy still posts daily through @Staalwag_bot (another copy became Signal
 Engine v2, "My Trading Bot", on 17 Aug 2026). The fixed version below replaces it,
 as a private paper test until it proves itself. Moved here from the PC folder `Markov - Claude BOT`

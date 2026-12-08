@@ -2,7 +2,7 @@ import express from "express";
 import https   from "https";
 import fs      from "fs";
 import { markovRegimes, markovRegimesV2, selfTest, REGIME_CORE_VERSION } from "./regime-core.mjs";
-import { decide, resolveCall, fmtClose, DROP_PAIRS, STOP_ATR_K, TARGET_R, HOLD_HOURS } from "./calls.mjs";
+import { decide, resolveCall, fmtClose, DROP_PAIRS, STOP_ATR_K, TARGET_R, HOLD_HOURS, RETIRED } from "./calls.mjs";
 
 // Markov engine switch (mirrors railway/server.js). Default "legacy" = ZERO
 // behaviour change. MARKOV_ENGINE=v2 uses the honest stride-sampled + verified
@@ -980,7 +980,8 @@ app.get("/signals.json", (req, res) => {
   res.json({
     generated: new Date().toISOString(),
     rules:     { stop_atr: STOP_ATR_K, target_r: TARGET_R, hold_hours: HOLD_HOURS, paper_test: PAPER_TEST,
-                 one_post_per_idea: true, dropped: DROP_PAIRS },
+                 one_post_per_idea: true, dropped: DROP_PAIRS, retired: RETIRED,
+                 ...(RETIRED ? { retired_note: "Retired 2026-12-05: forward test PF 0.90 on 241 calls (no edge). No new calls." } : {}) },
     count:     (state.signals || []).length,
     open:      Object.values(state.book),
     signals:   state.signals || [],
