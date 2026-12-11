@@ -291,5 +291,27 @@ class SeoTest(unittest.TestCase):
             self.assertIn('href="/what-is-a-lot-in-forex"', self.get(other)[2])
         self.assertIn("/what-is-a-lot-in-forex", self.get("/sitemap.xml")[2])
 
+    def test_staalcalibur_brand_page(self):
+        # Google auto-corrects "staalcalibur" to "soul calibur"; this page owns the exact word.
+        for path in ("/staalcalibur", "/STAALCALIBUR", "/staalcalibur-app"):
+            code, _, body = self.get(path)
+            self.assertEqual(code, 200)
+        self.assertIn('<link rel="canonical" href="https://staalwag.com/staalcalibur"', body)
+        self.assertIn("<h1>STAALCALIBUR", body)
+        self.assertIn('href="/play?s=brand-page"', body)
+        self.assertNotIn("Get it free", body)          # the app is a paid subscription after the trial
+        json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', body, re.S).group(1))
+        for word in ("BUY", "SELL"):   # facts-only rule
+            self.assertNotRegex(body, r"\b%s\b" % word)
+        for other in ("/", "/lot-size-calculator", "/what-is-a-lot-in-forex"):
+            self.assertIn('href="/staalcalibur"', self.get(other)[2])
+        self.assertIn("/staalcalibur", self.get("/sitemap.xml")[2])
+
+    def test_pages_do_not_call_the_paid_app_free(self):
+        for path in ("/lot-size-calculator", "/what-is-a-lot-in-forex", "/gold-trading-hours"):
+            body = self.get(path)[2]
+            self.assertNotIn("Get it free on Google Play", body)
+            self.assertNotIn("free Android app", body)
+
 if __name__ == "__main__":
     unittest.main()

@@ -538,7 +538,7 @@ def _lic_post(path, payload, timeout=12):
 # search by design; app.*, sslip.io and the old Railway URL serve copies of the
 # same pages, so they all ask crawlers to stay out — otherwise Google splits the ranking across copies.
 SITE_URL = "https://staalwag.com"
-SITEMAP_PATHS = ["/", "/store", "/lot-size-calculator", "/pip-value-calculator", "/risk-reward-calculator", "/prop-firm-drawdown-calculator", "/margin-calculator", "/forex-market-hours", "/gold-trading-hours", "/drawdown-recovery-calculator", "/compound-growth-calculator", "/nas100-lot-size-calculator", "/us30-lot-size-calculator", "/silver-lot-size-calculator", "/ger40-lot-size-calculator", "/oil-lot-size-calculator", "/ftmo-drawdown-calculator", "/fundednext-drawdown-calculator", "/how-much-is-0-01-lot-gold", "/embed-calculator", "/what-is-a-lot-in-forex", "/proof", "/privacy", "/terms"]
+SITEMAP_PATHS = ["/", "/store", "/lot-size-calculator", "/pip-value-calculator", "/risk-reward-calculator", "/prop-firm-drawdown-calculator", "/margin-calculator", "/forex-market-hours", "/gold-trading-hours", "/drawdown-recovery-calculator", "/compound-growth-calculator", "/nas100-lot-size-calculator", "/us30-lot-size-calculator", "/silver-lot-size-calculator", "/ger40-lot-size-calculator", "/oil-lot-size-calculator", "/ftmo-drawdown-calculator", "/fundednext-drawdown-calculator", "/how-much-is-0-01-lot-gold", "/embed-calculator", "/what-is-a-lot-in-forex", "/staalcalibur", "/proof", "/privacy", "/terms"]
 SITEMAP_XML = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -582,7 +582,7 @@ NOT_FOUND_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <h1 style="font-size:26px">Page not found</h1>
 <p style="color:#7d8a9c">That link doesn't exist. Try one of these:</p>
 <p><a style="color:#6ea8fe" href="/">Home</a> &middot; <a style="color:#6ea8fe" href="/lot-size-calculator">Lot size calculator</a> &middot;
-<a style="color:#6ea8fe" href="/prop-firm-drawdown-calculator">Prop firm drawdown</a> &middot; <a style="color:#6ea8fe" href="/store">STAALCALIBUR app</a></p>
+<a style="color:#6ea8fe" href="/prop-firm-drawdown-calculator">Prop firm drawdown</a> &middot; <a style="color:#6ea8fe" href="/staalcalibur">STAALCALIBUR app</a></p>
 </body></html>"""
 GATED_PATHS = ['/markov.json']
 
@@ -1079,6 +1079,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        "text/html; charset=utf-8"); return
         if path.rstrip("/.") in ("/silver-lot-size-calculator", "/xagusd-lot-size-calculator"):
             self._send(200, _read(os.path.join("dashboard", "silver-lot-size-calculator.html"),
+                                  b"<h2>Coming soon.</h2>"),
+                       "text/html; charset=utf-8"); return
+        if path.rstrip("/.").lower() in ("/staalcalibur", "/staalcalibur-app", "/staal-calibur"):
+            self._send(200, _read(os.path.join("dashboard", "staalcalibur.html"),
                                   b"<h2>Coming soon.</h2>"),
                        "text/html; charset=utf-8"); return
         if path.rstrip("/.") in ("/what-is-a-lot-in-forex", "/forex-lot-size-explained", "/lots-explained"):
